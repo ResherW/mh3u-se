@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>zh_CN</string>
+	<key>CFBundleDisplayName</key>
+	<string>MH3U 存档编辑器</string>
+	<key>CFBundleName</key>
+	<string>MH3U 存档编辑器</string>
+	<key>CFBundleExecutable</key>
+	<string>MH3USaveEditor</string>
+	<key>CFBundleIdentifier</key>
+	<string>top.resher.mh3u-save-editor</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>1.5.0</string>
+	<key>CFBundleVersion</key>
+	<string>150</string>
+	<key>CFBundleIconFile</key>
+	<string>AppIcon</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>15.0</string>
+	<key>LSApplicationCategoryType</key>
+	<string>public.app-category.utilities</string>
+	<key>NSPrincipalClass</key>
+	<string>NSApplication</string>
+	<key>NSHighResolutionCapable</key>
+	<true/>
+	<key>NSHumanReadableCopyright</key>
+	<string>Original work © gocario (GPL-3.0-or-later) · Simplified Chinese localization, UI and packaging © 2026 Resher</string>
+	<key>MH3UDistributionChannel</key>
+	<string>__CHANNEL__</string>
+	<key>MH3URepositoryURL</key>
+	<string>__REPO_URL__</string>
+	<key>MH3UUpstreamURL</key>
+	<string>https://github.com/gocario/mh3u-se</string>
+	<key>MH3UGiteaURL</key>
+	<string>https://gitea.resher.top/Resher/mh3u-se</string>
+	<key>MH3UGitHubURL</key>
+	<string>https://github.com/Resher/mh3u-se</string>
+</dict>
+</plist>
