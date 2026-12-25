@@ -1,4 +1,5 @@
 #include "qitem.hpp"
+#include "lookup.hpp"
 #include "win11theme.hpp"
 
 #include <QGridLayout>
@@ -25,9 +26,10 @@ QItem::QItem(item_t *item, QWidget *parent) : QDialog(parent)
     m_id->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
     m_id->setMinimumContentsLength(22);
     m_id->addItem(QStringLiteral("(无)"), 0);
-    for (uint32_t i = 0; i < MH3U_DS::items()->size(); i++)
+    const dataset_t *items = MH3U_Lookup::nonNull(MH3U_DS::items());
+    for (uint32_t i = 0; i < items->size(); i++)
     {
-        m_id->addItem(QString::fromUtf8(MH3U_DS::items()->at(i).identifier.c_str()), MH3U_DS::items()->at(i).count);
+        m_id->addItem(QString::fromUtf8(items->at(i).identifier.c_str()), items->at(i).count);
     }
 
     m_count = new QSpinBox(card);

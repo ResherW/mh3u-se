@@ -9,7 +9,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
-VERSION="1.5.0"
+VERSION="1.5.1"
 APP_NAME="MH3U Save Editor"
 BUNDLE_NAME="$APP_NAME.app"
 EXECUTABLE_NAME="MH3USaveEditor"

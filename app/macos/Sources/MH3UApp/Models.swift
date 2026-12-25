@@ -7,8 +7,8 @@ import MH3UCoreBridge
 enum AppInfo {
     static let name = "MH3U 存档编辑器"
     static let nameEn = "MH3U Save Editor"
-    static let version = "1.5.0"
-    static let versionFull = "1.5.0.0"
+    static let version = "1.5.1"
+    static let versionFull = "1.5.1.0"
     static let description = "《怪物猎人3G HD》存档编辑器简体中文版"
 
     static let originalAuthor = "gocario"

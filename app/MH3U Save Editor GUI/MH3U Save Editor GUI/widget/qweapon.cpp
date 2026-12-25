@@ -1,4 +1,5 @@
 #include "qweapon.hpp"
+#include "lookup.hpp"
 #include "win11theme.hpp"
 
 #include <QFrame>
@@ -22,9 +23,10 @@ QWeapon::QWeapon(weapon_t *weapon, QWidget *parent) : QEquipment(NULL, parent)
 
     m_equipmentType = new QComboBox(this);
     m_equipmentType->addItem(QStringLiteral("(无)"), 0);
-    for (uint32_t i = 0; i < MH3U_DS::equipmentTypes()->size(); i++)
+    const dataset_t *equipmentTypes = MH3U_Lookup::nonNull(MH3U_DS::equipmentTypes());
+    for (uint32_t i = 0; i < equipmentTypes->size(); i++)
     {
-        m_equipmentType->addItem(QString::fromUtf8(MH3U_DS::equipmentTypes()->at(i).identifier.c_str()), MH3U_DS::equipmentTypes()->at(i).count);
+        m_equipmentType->addItem(QString::fromUtf8(equipmentTypes->at(i).identifier.c_str()), equipmentTypes->at(i).count);
     }
 
     m_foo12 = new QSpinBox(this);
@@ -105,6 +107,7 @@ QWeapon::QWeapon(weapon_t *weapon, QWidget *parent) : QEquipment(NULL, parent)
     m_identifier->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
     m_identifier->setMinimumContentsLength(16);
     m_identifier->addItem(QStringLiteral("(无)"), 0);
+    identifier = MH3U_Lookup::nonNull(identifier);
     for (uint32_t i = 0; i < identifier->size(); i++)
     {
         m_identifier->addItem(QString::fromUtf8(identifier->at(i).identifier.c_str()), identifier->at(i).count);
@@ -135,11 +138,12 @@ QWeapon::QWeapon(weapon_t *weapon, QWidget *parent) : QEquipment(NULL, parent)
     m_firstJewelIdentifier->addItem(QStringLiteral("(无)"), 0);
     m_secondJewelIdentifier->addItem(QStringLiteral("(无)"), 0);
     m_thirdJewelIdentifier->addItem(QStringLiteral("(无)"), 0);
-    for (uint32_t i = 0; i < MH3U_DS::jewels()->size(); i++)
+    const dataset_t *jewels = MH3U_Lookup::nonNull(MH3U_DS::jewels());
+    for (uint32_t i = 0; i < jewels->size(); i++)
     {
-        m_firstJewelIdentifier->addItem(QString::fromUtf8(MH3U_DS::jewels()->at(i).identifier.c_str()), MH3U_DS::jewels()->at(i).count);
-        m_secondJewelIdentifier->addItem(QString::fromUtf8(MH3U_DS::jewels()->at(i).identifier.c_str()), MH3U_DS::jewels()->at(i).count);
-        m_thirdJewelIdentifier->addItem(QString::fromUtf8(MH3U_DS::jewels()->at(i).identifier.c_str()), MH3U_DS::jewels()->at(i).count);
+        m_firstJewelIdentifier->addItem(QString::fromUtf8(jewels->at(i).identifier.c_str()), jewels->at(i).count);
+        m_secondJewelIdentifier->addItem(QString::fromUtf8(jewels->at(i).identifier.c_str()), jewels->at(i).count);
+        m_thirdJewelIdentifier->addItem(QString::fromUtf8(jewels->at(i).identifier.c_str()), jewels->at(i).count);
     }
 
     m_foo81 = new QSpinBox(this);

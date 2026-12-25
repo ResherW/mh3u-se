@@ -1,4 +1,5 @@
 #include "qequipment.hpp"
+#include "lookup.hpp"
 #include "win11theme.hpp"
 
 #include <QFrame>
@@ -24,9 +25,10 @@ QEquipment::QEquipment(equipment_t *equipment, QWidget *parent) : QDialog(parent
 
     m_equipmentType = new QComboBox(this);
     m_equipmentType->addItem(QStringLiteral("(无)"), 0);
-    for (uint32_t i = 0; i < MH3U_DS::equipmentTypes()->size(); i++)
+    const dataset_t *equipmentTypes = MH3U_Lookup::nonNull(MH3U_DS::equipmentTypes());
+    for (uint32_t i = 0; i < equipmentTypes->size(); i++)
     {
-        m_equipmentType->addItem(QString::fromUtf8(MH3U_DS::equipmentTypes()->at(i).identifier.c_str()), MH3U_DS::equipmentTypes()->at(i).count);
+        m_equipmentType->addItem(QString::fromUtf8(equipmentTypes->at(i).identifier.c_str()), equipmentTypes->at(i).count);
     }
 
     m_foo12 = new QSpinBox(this);

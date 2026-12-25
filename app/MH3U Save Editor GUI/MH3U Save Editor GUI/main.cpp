@@ -1,5 +1,6 @@
 #include "main.hpp"
 
+#include "applog.hpp"
 #include "version.hpp"
 #include "win11theme.hpp"
 #include "mh3u_sv.hpp"
@@ -10,7 +11,9 @@
 
 #include <QApplication>
 #include <QCoreApplication>
+#include <QDebug>
 #include <QDir>
+#include <QSysInfo>
 
 #include <iostream>
 #include <string>
@@ -57,6 +60,18 @@ int main(int argc, char *argv[])
     {
         QDir::setCurrent(appDir);
     }
+
+    MH3U_Log::install(appDir);
+    qInfo().noquote() << QStringLiteral("%1 %2 (%3) starting | Qt %4 | %5 | kernel %6")
+                             .arg(QString::fromUtf8(MH3U_APP_NAME_EN),
+                                  QString::fromUtf8(MH3U_APP_VERSION),
+                                  QString::fromUtf8(MH3U_APP_ARCH),
+                                  QString::fromLatin1(qVersion()),
+                                  QSysInfo::prettyProductName(),
+                                  QSysInfo::kernelVersion());
+    qInfo().noquote() << QStringLiteral("Log file: %1").arg(QDir::toNativeSeparators(MH3U_Log::logFilePath()));
+    qInfo().noquote() << QStringLiteral("Application directory: %1")
+                             .arg(QDir::toNativeSeparators(appDir));
 
     Win11::installTheme(a);
 

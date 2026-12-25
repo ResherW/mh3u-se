@@ -18,10 +18,9 @@ public slots:
 
 private:
     QComboBox *m_languageButton;
-    lang_t m_originalLang;
 
     void load();
-    void save();
+    bool save();
 };
 
 #endif // QOPTION_H

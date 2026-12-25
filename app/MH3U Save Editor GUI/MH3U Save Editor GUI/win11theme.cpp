@@ -17,6 +17,7 @@
 #include <QStyle>
 #include <QStyleFactory>
 #include <QStyleHints>
+#include <QSysInfo>
 #include <QVBoxLayout>
 
 #ifdef _WIN32
@@ -599,6 +600,34 @@ bool isDarkMode()
     return hints && hints->colorScheme() == Qt::ColorScheme::Dark;
 }
 
+bool isWindows11()
+{
+#ifdef _WIN32
+    // Windows 11 reports kernel version 10.0.<build>, build >= 22000.
+    // QSysInfo::kernelVersion() reflects the real build even when the
+    // application has no Windows 11 compatibility manifest.
+    const QString kernel = QSysInfo::kernelVersion();
+    const QStringList parts = kernel.split(QLatin1Char('.'));
+    if (parts.size() >= 3)
+    {
+        bool ok = false;
+        const int build = parts.at(2).toInt(&ok);
+        if (ok)
+            return build >= 22000;
+    }
+    return QSysInfo::productType() == QLatin1String("windows") &&
+           QSysInfo::productVersion() == QLatin1String("11");
+#else
+    return false;
+#endif
+}
+
+QString platformThemeName()
+{
+    return isWindows11() ? QStringLiteral("Windows 11 Fluent Design (WinUI 3)")
+                         : QStringLiteral("Windows 10 兼容模式 (Fluent 视觉样式)");
+}
+
 const Colors &colors()
 {
     static const Colors light = makeLightColors();
@@ -724,12 +753,26 @@ void installTheme(QApplication &app)
 
     const QStringList keys = QStyleFactory::keys();
     QString styleKey;
-    for (const QString &key : keys)
+    if (isWindows11())
     {
-        if (key.compare(QStringLiteral("windows11"), Qt::CaseInsensitive) == 0)
+        for (const QString &key : keys)
         {
-            styleKey = key;
-            break;
+            if (key.compare(QStringLiteral("windows11"), Qt::CaseInsensitive) == 0)
+            {
+                styleKey = key;
+                break;
+            }
+        }
+    }
+    if (styleKey.isEmpty())
+    {
+        for (const QString &key : keys)
+        {
+            if (key.compare(QStringLiteral("windowsvista"), Qt::CaseInsensitive) == 0)
+            {
+                styleKey = key;
+                break;
+            }
         }
     }
     if (!styleKey.isEmpty())
@@ -798,17 +841,22 @@ void polish(QWidget *window)
     if (FAILED(DwmSetWindowAttribute(hwnd, kDwmwaUseImmersiveDarkMode, &darkFlag, sizeof(darkFlag))))
         DwmSetWindowAttribute(hwnd, kDwmwaUseImmersiveDarkModeLegacy, &darkFlag, sizeof(darkFlag));
 
-    DWORD corner = kDwmwcpRound;
-    DwmSetWindowAttribute(hwnd, kDwmwaWindowCornerPreference, &corner, sizeof(corner));
+    if (isWindows11())
+    {
+        // These DWM attributes (rounded corners, caption/border/text colors) exist
+        // only on Windows 11; skip them on Windows 10 to avoid needless failures.
+        DWORD corner = kDwmwcpRound;
+        DwmSetWindowAttribute(hwnd, kDwmwaWindowCornerPreference, &corner, sizeof(corner));
 
-    COLORREF caption = toColorRef(c.windowBg);
-    DwmSetWindowAttribute(hwnd, kDwmwaCaptionColor, &caption, sizeof(caption));
+        COLORREF caption = toColorRef(c.windowBg);
+        DwmSetWindowAttribute(hwnd, kDwmwaCaptionColor, &caption, sizeof(caption));
 
-    COLORREF border = toColorRef(c.stroke);
-    DwmSetWindowAttribute(hwnd, kDwmwaBorderColor, &border, sizeof(border));
+        COLORREF border = toColorRef(c.stroke);
+        DwmSetWindowAttribute(hwnd, kDwmwaBorderColor, &border, sizeof(border));
 
-    COLORREF textColor = toColorRef(c.text);
-    DwmSetWindowAttribute(hwnd, kDwmwaTextColor, &textColor, sizeof(textColor));
+        COLORREF textColor = toColorRef(c.text);
+        DwmSetWindowAttribute(hwnd, kDwmwaTextColor, &textColor, sizeof(textColor));
+    }
 #else
     Q_UNUSED(window);
 #endif

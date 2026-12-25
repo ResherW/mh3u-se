@@ -7,7 +7,9 @@ set -euo pipefail
 #   ./scripts/build-windows.sh [x64|arm64|all]
 #
 # Requirements (x64):
-#   - x86_64-w64-mingw32-g++ (Homebrew mingw-w64 on macOS)
+#   - MinGW-w64 GCC 13.1.0 (posix-seh, MSVCRT) matching the official Qt 6.9.3
+#     MinGW x86_64 runtime DLLs, e.g. /tmp/mingw1310/Tools/mingw1310_64
+#     (Windows-hosted toolchain; on macOS/Linux it runs through Wine/CrossOver)
 #   - Qt 6.9.3 MinGW x86_64 SDK (qtbase + matching MinGW runtime DLLs)
 # Requirements (arm64):
 #   - llvm-mingw (aarch64-w64-mingw32-clang++), e.g. /tmp/llvm-mingw
@@ -17,7 +19,7 @@ set -euo pipefail
 #   - zip and makensis (for portable zip and NSIS installer)
 #
 # Environment overrides:
-#   QT_WIN_DIR, CXX, WINDRES, MOC, RCC, LLVM_MINGW_ROOT
+#   MINGW13_DIR, WINE, WINEPREFIX, QT_WIN_DIR, CXX, WINDRES, MOC, RCC, LLVM_MINGW_ROOT
 
 ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT_DIR"
@@ -29,7 +31,7 @@ if [[ "$ARCH" == "all" ]]; then
     exit 0
 fi
 
-VERSION="1.5.0"
+VERSION="1.5.1"
 
 MOC="${MOC:-/tmp/qt693-mac/libexec/moc}"
 if [[ ! -x "$MOC" ]]; then
@@ -41,8 +43,16 @@ if [[ ! -x "$RCC" ]]; then
 fi
 
 if [[ "$ARCH" == "x64" ]]; then
-    CXX="${CXX:-x86_64-w64-mingw32-g++}"
-    WINDRES="${WINDRES:-x86_64-w64-mingw32-windres}"
+    # Qt 6.9.3 official MinGW x64 binaries are built with MinGW-Builds GCC 13.1.0
+    # (posix-seh, MSVCRT). The compiler must use the same CRT (msvcrt.dll);
+    # mixing in a UCRT toolchain (e.g. Homebrew GCC 16) creates two heaps in one
+    # process and causes heap corruption / crashes when Qt dialogs open.
+    MINGW13_DIR="${MINGW13_DIR:-/tmp/mingw1310/Tools/mingw1310_64}"
+    if [[ -d "$MINGW13_DIR" ]]; then
+        MINGW13_DIR="$(cd "$MINGW13_DIR" && pwd)"
+    fi
+    CXX="${CXX:-$MINGW13_DIR/bin/x86_64-w64-mingw32-g++.exe}"
+    WINDRES="${WINDRES:-$MINGW13_DIR/bin/windres.exe}"
     QT_WIN_DIR="${QT_WIN_DIR:-/tmp/qt693}"
     BUILD_DIR="$ROOT_DIR/build-win64"
     PKG_NAME="MH3U-Save-Editor-zh-CN-win64"
@@ -50,8 +60,33 @@ if [[ "$ARCH" == "x64" ]]; then
     SETUP_NAME="MH3U-Save-Editor-zh-CN-Setup.exe"
     ARCH_LABEL="x64"
     EXTRA_RUNTIME_DLLS=(libgcc_s_seh-1.dll libstdc++-6.dll libwinpthread-1.dll)
-    LINK_EXTRA=(-mwindows -static-libgcc -static-libstdc++)
-    RUNTIME_SEARCH_DIRS=("$QT_WIN_DIR/bin")
+    LINK_EXTRA=(-mwindows)
+    RUNTIME_SEARCH_DIRS=("$MINGW13_DIR/bin" "$MINGW13_DIR/x86_64-w64-mingw32/lib" "$QT_WIN_DIR/bin")
+
+    WINE_TOOLCHAIN=0
+    if [[ "$CXX" == *.exe ]]; then
+        WINE_TOOLCHAIN=1
+        if [[ -z "${WINE:-}" ]]; then
+            for candidate in \
+                "/Applications/CrossOver Preview.app/Contents/SharedSupport/CrossOver/lib/wine/x86_64-unix/wine" \
+                "$(command -v wine64 2>/dev/null || true)" \
+                "$(command -v wine 2>/dev/null || true)"; do
+                if [[ -n "$candidate" && -x "$candidate" ]]; then
+                    WINE="$candidate"
+                    break
+                fi
+            done
+        fi
+        if [[ -z "${WINE:-}" || ! -x "$WINE" ]]; then
+            echo "ERROR: x64 compiler is a Windows .exe toolchain ($CXX), but no Wine/CrossOver runner was found." >&2
+            echo "       Set WINE=/path/to/wine (or use a native MSVCRT MinGW-w64 GCC 13 toolchain via CXX)." >&2
+            exit 1
+        fi
+        WINEPREFIX="${WINEPREFIX:-${TMPDIR:-$HOME/.cache}/mh3u-se-wineprefix}"
+        export WINEPREFIX
+        export WINEDEBUG="${WINEDEBUG:--all}"
+        export WINEPATH="Z:$(printf '%s' "$MINGW13_DIR/bin" | tr '/' '\\');Z:$(printf '%s' "$MINGW13_DIR/x86_64-w64-mingw32/bin" | tr '/' '\\')"
+    fi
 elif [[ "$ARCH" == "arm64" ]]; then
     LLVM_MINGW_ROOT="${LLVM_MINGW_ROOT:-/tmp/llvm-mingw}"
     CXX="${CXX:-$LLVM_MINGW_ROOT/bin/aarch64-w64-mingw32-clang++}"
@@ -86,6 +121,18 @@ if [[ ! -x "$CXX" ]] && ! command -v "$CXX" >/dev/null 2>&1; then
     echo "ERROR: C++ compiler not found: $CXX" >&2
     exit 1
 fi
+if [[ ! -x "$WINDRES" ]] && ! command -v "$WINDRES" >/dev/null 2>&1; then
+    echo "ERROR: windres not found: $WINDRES" >&2
+    exit 1
+fi
+
+run_tool() {
+    if [[ "$1" == *.exe ]]; then
+        "$WINE" "$@"
+    else
+        "$@"
+    fi
+}
 
 CORE_DIR="app/MH3U Save Editor/MH3U Save Editor"
 GUI_DIR="app/MH3U Save Editor GUI/MH3U Save Editor GUI"
@@ -127,7 +174,7 @@ echo "Compiling Qt resources..."
 "$RCC" packaging/app.qrc -o "$BUILD_DIR/qrc_app.cpp"
 
 echo "Compiling Windows version resource and app icon..."
-"$WINDRES" -I packaging packaging/windows.rc -o "$BUILD_DIR/app_res.o"
+run_tool "$WINDRES" -I packaging packaging/windows.rc -o "$BUILD_DIR/app_res.o"
 
 CXXFLAGS=(
     -O2
@@ -147,14 +194,12 @@ CXXFLAGS=(
     "-I$GUI_DIR/widget"
     "-I$CORE_DIR"
 )
-if [[ "$ARCH" == "x64" ]]; then
-    CXXFLAGS+=(-Wno-sfinae-incomplete)
-fi
 
 SOURCES=(
     "$CORE_DIR/mh3u_ds.cpp"
     "$CORE_DIR/mh3u_se.cpp"
     "$GUI_DIR/main.cpp"
+    "$GUI_DIR/applog.cpp"
     "$GUI_DIR/mh3u_sv.cpp"
     "$GUI_DIR/win11theme.cpp"
     "$GUI_DIR/aboutdialog.cpp"
@@ -179,13 +224,13 @@ OBJECTS=()
 for src in "${SOURCES[@]}"; do
     obj="$BUILD_DIR/obj/$(basename "$src" .cpp).o"
     echo "Compiling: $src"
-    "$CXX" "${CXXFLAGS[@]}" -c "$src" -o "$obj"
+    run_tool "$CXX" "${CXXFLAGS[@]}" -c "$src" -o "$obj"
     OBJECTS+=("$obj")
 done
 
 EXE_PATH="$BUILD_DIR/MH3U Save Editor GUI.exe"
 echo "Linking: $EXE_PATH"
-"$CXX" -O2 "${LINK_EXTRA[@]}" \
+run_tool "$CXX" -O2 "${LINK_EXTRA[@]}" \
     "${OBJECTS[@]}" "$BUILD_DIR/app_res.o" \
     -Wl,--start-group \
     "-L$QT_WIN_DIR/lib" \
@@ -193,6 +238,29 @@ echo "Linking: $EXE_PATH"
     -Wl,--end-group \
     -ldwmapi -lshell32 \
     -o "$EXE_PATH"
+
+if [[ "$ARCH" == "x64" ]]; then
+    OBJDUMP="${OBJDUMP:-}"
+    if [[ -z "$OBJDUMP" ]]; then
+        if [[ -x "$MINGW13_DIR/bin/objdump.exe" ]]; then
+            OBJDUMP="$MINGW13_DIR/bin/objdump.exe"
+        else
+            OBJDUMP="$(command -v x86_64-w64-mingw32-objdump 2>/dev/null || true)"
+        fi
+    fi
+    if [[ -n "$OBJDUMP" ]]; then
+        IMPORTS="$(run_tool "$OBJDUMP" -p "$EXE_PATH" 2>/dev/null || true)"
+        if grep -q 'DLL Name: api-ms-win-crt-' <<<"$IMPORTS"; then
+            echo "ERROR: x64 executable imports UCRT (api-ms-win-crt-*), which mismatches the bundled MSVCRT Qt DLLs." >&2
+            echo "       Use the MinGW-w64 GCC 13.1.0 posix-seh MSVCRT toolchain (see script header)." >&2
+            exit 1
+        fi
+        if ! grep -qi 'DLL Name: msvcrt\.dll' <<<"$IMPORTS"; then
+            echo "ERROR: x64 executable does not import msvcrt.dll (unexpected CRT configuration)." >&2
+            exit 1
+        fi
+    fi
+fi
 
 echo "Assembling portable package: $PKG_DIR"
 rm -rf "$PKG_DIR"
@@ -218,7 +286,10 @@ find_runtime() {
     done
     if [[ "$ARCH" == "x64" ]]; then
         local rt_path
-        rt_path="$("$CXX" -print-file-name="$name" 2>/dev/null || true)"
+        rt_path="$(run_tool "$CXX" -print-file-name="$name" 2>/dev/null | tr -d '\r' || true)"
+        if [[ "$rt_path" == Z:* ]]; then
+            rt_path="/$(printf '%s' "${rt_path#Z:}" | tr '\\' '/')"
+        fi
         if [[ -f "$rt_path" ]]; then
             echo "$rt_path"
             return 0

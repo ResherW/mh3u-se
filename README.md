@@ -2,11 +2,11 @@
 
 [![CI](https://github.com/ResherW/mh3u-se/actions/workflows/ci.yml/badge.svg)](https://github.com/ResherW/mh3u-se/actions/workflows/ci.yml)
 [![License: GPL-3.0-or-later](https://img.shields.io/badge/License-GPL--3.0--or--later-blue.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-1.5.0-blue.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-1.5.1-blue.svg)](CHANGELOG.md)
 
 基于 [gocario/mh3u-se](https://github.com/gocario/mh3u-se) 移植并汉化的《怪物猎人3G HD / Monster Hunter 3 Ultimate》（3DS / Wii U）存档查看与编辑工具。
 
-当前版本 **v1.5.0**：在保留原版 C++ 存档读写逻辑与数据结构的基础上，完成 **简体中文界面与全量数据汉化**，同时提供两套原生界面：
+当前版本 **v1.5.1**：在保留原版 C++ 存档读写逻辑与数据结构的基础上，完成 **简体中文界面与全量数据汉化**，同时提供两套原生界面：
 
 - **macOS 版**：SwiftUI 原生开发，适配 **Intel（x86_64）与 Apple Silicon（arm64）Universal**，采用 **macOS 27 原生样式（Liquid Glass）**，旧版 macOS 自动回退为系统材质。
 - **Windows 版**：Qt 6 + **Windows 11 Fluent Design（WinUI 3）**，提供 **x64 与 ARM64** 安装包与便携版。
@@ -95,8 +95,15 @@
 
 - 便携版解压到任意目录，双击 `MH3U Save Editor GUI.exe` 即可运行。
 - 安装版默认安装到 `Program Files\MH3U Save Editor`（ARM64 版为 `Program Files\MH3U Save Editor ARM64`）。
+- 支持 Windows 10（1809 及以上）与 Windows 11；在 Windows 10 上自动回退为兼容样式（`windowsvista` / Fluent 配色），在 Windows 11 上启用原生 `windows11` 样式与 DWM 圆角 / 标题栏配色。
 - 请保持 `platforms/`、`styles/`、`*.dll` 与 `data/` 目录与可执行文件位于同一目录。
 - 校验下载（PowerShell）：`certutil -hashfile <文件> SHA256`。
+
+### 日志与故障排查（Windows）
+
+- 运行日志：`%LOCALAPPDATA%\MH3U Save Editor\logs\mh3u-se.log`（若该目录不可写，则回退到程序目录下的 `logs\mh3u-se.log`）。
+- 日志记录程序启动版本 / 系统 / Qt 信息、数据加载、存档读取与保存、语言切换；发生原生崩溃（访问冲突、堆损坏等）时会追加 `FATAL` 段，包含异常代码、崩溃地址所在模块及偏移、调用栈模块偏移，便于定位问题。
+- v1.5.0 及更早版本没有内置日志文件。若使用旧版本崩溃，可在 Windows「事件查看器」（`eventvwr.msc`）→「Windows 日志」→「应用程序」中查看来源为 `Application Error` / `Windows Error Reporting`（事件 ID 1000 / 1001）的记录；WER 报告可能位于 `C:\ProgramData\Microsoft\Windows\WER\ReportArchive`，转储文件可能位于 `%LOCALAPPDATA%\CrashDumps`。
 
 ### 存档使用提示
 
@@ -160,7 +167,7 @@ AUTHORS.md / NOTICE / CHANGELOG.md / CONTRIBUTING.md / SECURITY.md / CODE_OF_CON
 
 需要准备：
 
-- **x64**：`x86_64-w64-mingw32-g++`（Homebrew `mingw-w64`）与 Qt 6.9.3 MinGW x86_64 SDK（`qtbase` + 匹配的 MinGW 运行时 DLL）
+- **x64**：MinGW-w64 GCC 13.1.0（posix-seh，MSVCRT）工具链，需与 Qt 6.9.3 官方 MinGW x64 运行时 DLL 匹配（默认 `/tmp/mingw1310/Tools/mingw1310_64`；在 macOS/Linux 上通过 Wine / CrossOver 运行该 Windows 工具链）与 Qt 6.9.3 MinGW x86_64 SDK（`qtbase` + 匹配的 MinGW 运行时 DLL）。**不要使用 UCRT 工具链（如 Homebrew GCC 16）**，脚本会检查可执行文件不得导入 `api-ms-win-crt-*`
 - **ARM64**：`llvm-mingw` 的 `aarch64-w64-mingw32-clang++` 与为 `aarch64-w64-mingw32` 构建的 Qt 6.9.3 qtbase（Core、Gui、Widgets）
 - **通用**：与目标 Qt 版本匹配的宿主机 `moc` / `rcc`（默认查找 `/tmp/qt693-mac/libexec/moc`，回退到 Homebrew Qt）、`zip` 与 `makensis`
 
@@ -170,7 +177,7 @@ AUTHORS.md / NOTICE / CHANGELOG.md / CONTRIBUTING.md / SECURITY.md / CODE_OF_CON
 ./scripts/build-windows.sh arm64
 ```
 
-可用环境变量覆盖路径：`QT_WIN_DIR`、`CXX`、`WINDRES`、`MOC`、`RCC`、`LLVM_MINGW_ROOT`。
+可用环境变量覆盖路径：`MINGW13_DIR`、`WINE`、`WINEPREFIX`、`QT_WIN_DIR`、`CXX`、`WINDRES`、`MOC`、`RCC`、`LLVM_MINGW_ROOT`。
 
 ### 原生 Qt 构建（Windows / macOS / Linux）
 

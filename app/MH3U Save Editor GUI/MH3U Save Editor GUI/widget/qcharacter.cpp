@@ -1,4 +1,5 @@
 #include "qcharacter.hpp"
+#include "lookup.hpp"
 #include "win11theme.hpp"
 
 #include <QByteArray>
@@ -30,21 +31,24 @@ QCharacter::QCharacter(MH3U_SE *mh3u, QWidget *parent) : QDialog(parent)
         QStringLiteral("修改猎人的名字、外观、金钱、声线与莫加点数。角色名上限为 10 字节（约 3 个汉字或 10 个英文字符）。"));
 
     m_sexs = new QComboBox(this);
-    for (uint32_t i = 0; i < MH3U_DS::sexs()->size(); i++)
+    const dataset_t *sexs = MH3U_Lookup::nonNull(MH3U_DS::sexs());
+    for (uint32_t i = 0; i < sexs->size(); i++)
     {
-        m_sexs->addItem(QString::fromUtf8(MH3U_DS::sexs()->at(i).identifier.c_str()), MH3U_DS::sexs()->at(i).count);
+        m_sexs->addItem(QString::fromUtf8(sexs->at(i).identifier.c_str()), sexs->at(i).count);
     }
 
     m_faces = new QComboBox(this);
-    for (uint32_t i = 0; i < MH3U_DS::faces()->size(); i++)
+    const dataset_t *faces = MH3U_Lookup::nonNull(MH3U_DS::faces());
+    for (uint32_t i = 0; i < faces->size(); i++)
     {
-        m_faces->addItem(QString::fromUtf8(MH3U_DS::faces()->at(i).identifier.c_str()), MH3U_DS::faces()->at(i).count);
+        m_faces->addItem(QString::fromUtf8(faces->at(i).identifier.c_str()), faces->at(i).count);
     }
 
     m_hairs = new QComboBox(this);
-    for (uint32_t i = 0; i < MH3U_DS::hairs()->size(); i++)
+    const dataset_t *hairs = MH3U_Lookup::nonNull(MH3U_DS::hairs());
+    for (uint32_t i = 0; i < hairs->size(); i++)
     {
-        m_hairs->addItem(QString::fromUtf8(MH3U_DS::hairs()->at(i).identifier.c_str()), MH3U_DS::hairs()->at(i).count);
+        m_hairs->addItem(QString::fromUtf8(hairs->at(i).identifier.c_str()), hairs->at(i).count);
     }
 
     m_name = new QLineEdit(this);
@@ -56,9 +60,10 @@ QCharacter::QCharacter(MH3U_SE *mh3u, QWidget *parent) : QDialog(parent)
     m_money->setMaximum(0xfffffff);
 
     m_voices = new QComboBox(this);
-    for (uint32_t i = 0; i < MH3U_DS::voices()->size(); i++)
+    const dataset_t *voices = MH3U_Lookup::nonNull(MH3U_DS::voices());
+    for (uint32_t i = 0; i < voices->size(); i++)
     {
-        m_voices->addItem(QString::fromUtf8(MH3U_DS::voices()->at(i).identifier.c_str()), MH3U_DS::voices()->at(i).count);
+        m_voices->addItem(QString::fromUtf8(voices->at(i).identifier.c_str()), voices->at(i).count);
     }
 
     m_mogapoint = new QSpinBox(this);

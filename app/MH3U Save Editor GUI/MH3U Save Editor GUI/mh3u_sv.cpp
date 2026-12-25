@@ -1,5 +1,6 @@
 #include "mh3u_sv.hpp"
 #include "aboutdialog.hpp"
+#include "applog.hpp"
 #include "version.hpp"
 #include "win11theme.hpp"
 
@@ -291,8 +292,7 @@ MH3U_SV::MH3U_SV(QWidget *parent) : QWidget(parent)
         QStringLiteral("v%1 · GPL-3.0-or-later").arg(QString::fromUtf8(MH3U_APP_VERSION)), devCard), 2, 1);
 
     devGrid->addWidget(Win11::makeFieldLabel(QStringLiteral("界面规范"), devCard), 3, 0, Qt::AlignTop);
-    devGrid->addWidget(Win11::makeValueLabel(
-        QStringLiteral("Windows 11 Fluent Design (WinUI 3)"), devCard), 3, 1);
+    devGrid->addWidget(Win11::makeValueLabel(Win11::platformThemeName(), devCard), 3, 1);
 
     devLayout->addLayout(devGrid);
     QPushButton *aboutLink = Win11::makeLinkButton(QStringLiteral("查看完整关于与致谢 →"), devCard);
@@ -331,7 +331,8 @@ MH3U_SV::MH3U_SV(QWidget *parent) : QWidget(parent)
         QStringLiteral("基于 gocario/mh3u-se · 简体中文汉化与 Windows 维护：Resher"), content);
     footerLeft->setObjectName(QStringLiteral("caption"));
     QLabel *footerRight = new QLabel(
-        QStringLiteral("Windows 11 Fluent Design · Qt 6.9.3 · %1").arg(QString::fromUtf8(MH3U_APP_ARCH)), content);
+        QStringLiteral("%1 · Qt 6.9.3 · %2")
+            .arg(Win11::platformThemeName(), QString::fromUtf8(MH3U_APP_ARCH)), content);
     footerRight->setObjectName(QStringLiteral("caption"));
     footer->addWidget(footerLeft);
     footer->addStretch(1);
@@ -363,6 +364,12 @@ MH3U_SV::MH3U_SV(QWidget *parent) : QWidget(parent)
     connect(aboutLink, &QPushButton::clicked, this, &MH3U_SV::openQAbout);
 
     const bool dataOk = MH3U_DS::readData(LANG_ZH);
+    if (dataOk)
+        MH3U_Log::info(QStringLiteral("Datasets loaded (zh): items=%1 sexs=%2")
+                           .arg(MH3U_DS::items() ? MH3U_DS::items()->size() : 0)
+                           .arg(MH3U_DS::sexs() ? MH3U_DS::sexs()->size() : 0));
+    else
+        MH3U_Log::error(QStringLiteral("Failed to load zh datasets from data/zh"));
     this->refresh();
 
     if (!dataOk)
@@ -479,9 +486,11 @@ void MH3U_SV::openQBox()
 
 void MH3U_SV::openQOptions()
 {
+    MH3U_Log::info(QStringLiteral("Opening options dialog"));
     QOption *qOption = new QOption(this);
     qOption->setAttribute(Qt::WA_DeleteOnClose);
     qOption->setModal(true);
+    connect(qOption, &QDialog::accepted, this, &MH3U_SV::refresh);
     qOption->show();
 }
 
@@ -503,10 +512,19 @@ void MH3U_SV::loadFile()
 
     if (!filename.isNull())
     {
+        MH3U_Log::info(QStringLiteral("Loading save: %1").arg(QDir::toNativeSeparators(filename)));
         if (!mh3u->load(filename.toStdString()))
         {
+            MH3U_Log::warn(QStringLiteral("Failed to load save: %1").arg(QDir::toNativeSeparators(filename)));
             QMessageBox::warning(this, QStringLiteral("读取失败"),
                 QStringLiteral("无法读取存档文件，请确认文件为有效的 MH3U 存档（大小至少 35328 字节）。"));
+        }
+        else
+        {
+            const QString name = storedCharacterName(mh3u->savedata);
+            MH3U_Log::info(QStringLiteral("Loaded save: %1 character=%2 money=%3")
+                               .arg(QDir::toNativeSeparators(filename), name)
+                               .arg(mh3u->savedata->money));
         }
     }
 
@@ -528,13 +546,16 @@ void MH3U_SV::saveFile()
 
     if (!filename.isNull())
     {
+        MH3U_Log::info(QStringLiteral("Saving save: %1").arg(QDir::toNativeSeparators(filename)));
         if (!mh3u->save(filename.toStdString()))
         {
+            MH3U_Log::error(QStringLiteral("Failed to save: %1").arg(QDir::toNativeSeparators(filename)));
             QMessageBox::warning(this, QStringLiteral("保存失败"),
                 QStringLiteral("无法写入存档文件，请检查目标路径是否可写。"));
         }
         else
         {
+            MH3U_Log::info(QStringLiteral("Saved save: %1").arg(QDir::toNativeSeparators(filename)));
             this->refresh();
             hintLabel->setText(QStringLiteral("存档已保存至：%1").arg(QDir::toNativeSeparators(filename)));
             return;

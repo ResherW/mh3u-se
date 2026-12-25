@@ -4,8 +4,8 @@
 // Application metadata shared by the UI, About dialog and Windows resources.
 #define MH3U_APP_NAME "MH3U 存档编辑器"
 #define MH3U_APP_NAME_EN "MH3U Save Editor"
-#define MH3U_APP_VERSION "1.5.0"
-#define MH3U_APP_VERSION_FULL "1.5.0.0"
+#define MH3U_APP_VERSION "1.5.1"
+#define MH3U_APP_VERSION_FULL "1.5.1.0"
 #define MH3U_APP_DESCRIPTION "《怪物猎人3G HD》存档编辑器简体中文版"
 
 // Original author and upstream project.

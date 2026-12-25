@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(mh3u_se_zh VERSION 1.5.0 LANGUAGES CXX)
+project(mh3u_se_zh VERSION 1.5.1 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -23,6 +23,8 @@ target_include_directories(mh3u_core PUBLIC "${CORE_DIR}")
 set(GUI_SOURCES
     "${GUI_DIR}/main.cpp"
     "${GUI_DIR}/main.hpp"
+    "${GUI_DIR}/applog.cpp"
+    "${GUI_DIR}/applog.hpp"
     "${GUI_DIR}/version.hpp"
     "${GUI_DIR}/win11theme.cpp"
     "${GUI_DIR}/win11theme.hpp"

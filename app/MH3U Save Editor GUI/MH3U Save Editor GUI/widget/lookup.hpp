@@ -7,6 +7,12 @@
 
 namespace MH3U_Lookup
 {
+inline const dataset_t *nonNull(const dataset_t *ds)
+{
+    static const dataset_t kEmpty;
+    return ds ? ds : &kEmpty;
+}
+
 inline QString datasetName(const dataset_t *ds, uint32_t id)
 {
     if (!ds || id == 0)

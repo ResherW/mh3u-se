@@ -55,6 +55,8 @@ void installTheme(QApplication &app);
 void applyTheme(QApplication &app);
 void polish(QWidget *window);
 bool isDarkMode();
+bool isWindows11();
+QString platformThemeName();
 const Colors &colors();
 
 QIcon appIcon();

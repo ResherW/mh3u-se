@@ -5,6 +5,18 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.5.1] - 2026-12-25
+
+### Fixed / 修复
+- **Windows x64 切换语言卡死 / 打开存档崩溃**：改用与 Qt 6.9.3 官方 MinGW x64 构建一致的 MinGW-w64 GCC 13.1.0（posix-seh，MSVCRT）工具链，替换原先误用的 UCRT 工具链（Homebrew GCC 16）。此前可执行文件导入 `api-ms-win-crt-*`，而随包 Qt DLL 依赖 `msvcrt.dll`，同一进程存在两套 C 运行库与堆，关闭对话框 / 创建原生对话框时发生堆破坏（`0xC0000005` / `0xC0000374`），表现为切换语言后卡死与打开存档崩溃。`scripts/build-windows.sh` 现强制校验 x64 可执行文件仅导入 `msvcrt.dll`
+- **数据语言切换失败时的空指针崩溃**：`MH3U_DS::readData()` 改为原子加载（全部 26 个数据表读取成功后才替换旧数据），失败时保留原语言数据；「选项」切换失败会弹窗提示并保持当前语言，切换成功后立即刷新概览
+- **Windows 10 兼容性**：仅在 Windows 11（build ≥ 22000）启用 `windows11` 样式与 Win11 专属 DWM 属性（圆角、标题栏 / 边框 / 文字颜色）；Windows 10 回退 `windowsvista`（不可用时 Fusion）样式，仅应用沉浸式深色标题栏
+- 编辑对话框对空数据表增加保护，避免在数据文件缺失时解引用空指针
+- **新增运行日志**：`%LOCALAPPDATA%\MH3U Save Editor\logs\mh3u-se.log`（不可写时回退到程序目录 `logs\mh3u-se.log`），记录启动环境、存档读取 / 保存、语言切换，并在原生崩溃（访问冲突 / 堆损坏）时写入异常代码、模块偏移与调用栈
+
+### Changed / 变更
+- 版本号升级至 `1.5.1`（Windows 与 macOS 同步重新构建）
+
 ## [1.5.0] - 2026-12-25
 
 ### Added / 新增

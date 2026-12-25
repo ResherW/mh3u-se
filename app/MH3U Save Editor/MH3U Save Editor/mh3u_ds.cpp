@@ -37,45 +37,76 @@ bool MH3U_DS::readData(const lang_t lang)
 {
 	if (lang == MH3U_DS::_lang || lang == LANG_NONE) return false;
 
+	const std::string folder = MH3U_DS::folderLang(lang);
+	if (folder.empty()) return false;
+
+	// Load every table into fresh storage first. The previous datasets stay
+	// intact if any file is missing or unreadable, so a failed language switch
+	// can never leave NULL dataset pointers behind in the GUI.
+	struct table_entry_t
+	{
+		dataset_t **slot;
+		const char *name;
+	};
+	const table_entry_t tables[] =
+	{
+		// Character
+		{ &MH3U_DS::_faces, "faces" },
+		{ &MH3U_DS::_hairs, "hairs" },
+		{ &MH3U_DS::_sexs, "sexs" },
+		{ &MH3U_DS::_voices, "voices" },
+		// Items Id
+		{ &MH3U_DS::_items, "items" },
+		// In-data
+		{ &MH3U_DS::_skills, "skills" },
+		{ &MH3U_DS::_jewels, "jewels" },
+		// Equipment types
+		{ &MH3U_DS::_equipmentTypes, "equipment_types" },
+		{ &MH3U_DS::_chestArmors, "chest_armors" },
+		{ &MH3U_DS::_armsArmors, "arms_armors" },
+		{ &MH3U_DS::_waistArmors, "waist_armors" },
+		{ &MH3U_DS::_legsArmors, "legs_armors" },
+		{ &MH3U_DS::_headArmors, "head_armors" },
+		{ &MH3U_DS::_charms, "charms" },
+		{ &MH3U_DS::_gsWeapons, "gs_weapons" },
+		{ &MH3U_DS::_snsWeapons, "sns_weapons" },
+		{ &MH3U_DS::_hWeapons, "h_weapons" },
+		{ &MH3U_DS::_lWeapons, "l_weapons" },
+		{ &MH3U_DS::_hbgWeapons, "hbg_weapons" },
+		{ &MH3U_DS::_lbgWeapons, "lbg_weapons" },
+		{ &MH3U_DS::_lsWeapons, "ls_weapons" },
+		{ &MH3U_DS::_saWeapons, "sa_weapons" },
+		{ &MH3U_DS::_glWeapons, "gl_weapons" },
+		{ &MH3U_DS::_bowWeapons, "bow_weapons" },
+		{ &MH3U_DS::_dbWeapons, "db_weapons" },
+		{ &MH3U_DS::_hhWeapons, "hh_weapons" },
+	};
+	const size_t tableCount = sizeof(tables) / sizeof(tables[0]);
+
+	std::vector<dataset_t *> fresh(tableCount, NULL);
+	bool result = true;
+	for (size_t i = 0; i < tableCount; ++i)
+	{
+		fresh[i] = MH3U_DS::readFile("data/" + folder + tables[i].name + ".txt");
+		if (fresh[i] == NULL)
+			result = false;
+	}
+
+	if (!result)
+	{
+		for (size_t i = 0; i < tableCount; ++i)
+			delete fresh[i];
+		return false;
+	}
+
+	for (size_t i = 0; i < tableCount; ++i)
+	{
+		delete *tables[i].slot;
+		*tables[i].slot = fresh[i];
+	}
 	MH3U_DS::_lang = lang;
 
-	bool result = true;
-
-	// Character
-	result &= MH3U_DS::readFaces(lang);
-	result &= MH3U_DS::readHairs(lang);
-	result &= MH3U_DS::readSexs(lang);
-	result &= MH3U_DS::readVoices(lang);
-
-	// Items Id
-	result &= MH3U_DS::readItems(lang);
-
-	// In-data
-	result &= MH3U_DS::readSkills(lang);
-	result &= MH3U_DS::readJewels(lang);
-
-	// Equipment types
-	result &= MH3U_DS::readEquipmentTypes(lang);
-	result &= MH3U_DS::readChestArmors(lang);
-	result &= MH3U_DS::readArmsArmors(lang);
-	result &= MH3U_DS::readWaistArmors(lang);
-	result &= MH3U_DS::readLegsArmors(lang);
-	result &= MH3U_DS::readHeadArmors(lang);
-	result &= MH3U_DS::readCharms(lang);
-	result &= MH3U_DS::readGSWeapons(lang);
-	result &= MH3U_DS::readSNSWeapons(lang);
-	result &= MH3U_DS::readHWeapons(lang);
-	result &= MH3U_DS::readLWeapons(lang);
-	result &= MH3U_DS::readHBGWeapons(lang);
-	result &= MH3U_DS::readLBGWeapons(lang);
-	result &= MH3U_DS::readLSWeapons(lang);
-	result &= MH3U_DS::readSAWeapons(lang);
-	result &= MH3U_DS::readGLWeapons(lang);
-	result &= MH3U_DS::readBOWWeapons(lang);
-	result &= MH3U_DS::readDBWeapons(lang);
-	result &= MH3U_DS::readHHWeapons(lang);
-
-	return result;
+	return true;
 }
 
 
@@ -118,7 +149,7 @@ bool MH3U_DS::deleteData(void)
 		cdelete(MH3U_DS::_hhWeapons);
 		MH3U_DS::_lang = LANG_NONE;
 	}
-	catch (std::exception e)
+	catch (...)
 	{
 		return false;
 	}
