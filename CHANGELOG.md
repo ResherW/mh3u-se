@@ -5,6 +5,30 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.5.0] - 2026-12-25
+
+### Added / 新增
+- **macOS 27 原生 SwiftUI 版本（Universal：Apple Silicon + Intel）**
+  - 新增 `app/macos/` SwiftUI 应用与 `Package.swift`，通过 ObjC++ 桥接层（`MH3UCoreBridge`）复用原版 C++ 存档读写与数据表核心
+  - 原生 `NavigationSplitView` 侧边导航、概览仪表盘卡片、`Form(.formStyle(.grouped))` 分组编辑面板与 Sheet 弹窗
+  - macOS 26/27 原生 **Liquid Glass** 样式：`.glassEffect` 卡片 / 徽章 / 提示、`.glass` 与 `.glassProminent` 按钮、SF Symbols 与系统字体，浅色 / 深色自动跟随系统；macOS 15–25 自动回退系统材质
+  - 完整功能对等：角色信息、剑士背包、枪手背包、物品箱、装备箱、护石 / 防具 / 武器 / 通用装备编辑器、数据语言切换、关于与开发者信息
+  - 取消或关闭编辑 Sheet 自动回滚草稿；支持 ⌘O / ⌘S / ⇧⌘S 与菜单栏命令
+  - `--version`、`--help`、`--selftest <savefile>` 命令行模式，含数据表、SF Symbols、32 位保存往返校验
+- **双发行版本（Gitea / GitHub）**
+  - `scripts/build-macos.sh` 一次生成 Gitea 版与 GitHub 版 DMG 与 ZIP 安装包（`...-macOS-universal-Gitea` / `...-macOS-universal-GitHub`）
+  - 两个版本仅在「关于」页面、发行标识与主仓库链接上区分，功能完全一致
+  - 应用图标 `AppIcon.icns`（16–1024 多尺寸）与 `Info.plist` 模板
+- **代码仓库规范化**
+  - 新增 `CONTRIBUTING.md`、`SECURITY.md`、`CODE_OF_CONDUCT.md`、`.github/` Issue / PR 模板与 macOS CI 工作流
+  - 新增 `.gitattributes`、`.editorconfig`；采用 Conventional Commits 与 Keep a Changelog / SemVer 规范
+
+### Changed / 变更
+- 版本号统一升级至 `1.5.0`（Windows 与 macOS 同步发布）
+- Windows 版「关于」对话框新增 GitHub 仓库入口，并更新 macOS 与 Windows 跨平台维护者说明
+- Windows x64 / ARM64 安装包与便携版使用 `1.5.0` 重新构建
+- `README.md` 重写为 macOS + Windows 双平台说明，补充双发行渠道、下载校验与构建指南
+
 ## [1.4.0] - 2026-12-25
 
 ### Added / 新增

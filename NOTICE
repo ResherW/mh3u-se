@@ -7,10 +7,12 @@ Original work:
   Upstream repository: https://github.com/gocario/mh3u-se (tag v1.2c)
 
 Modified work:
-  Simplified Chinese localization, Qt 6 compatibility fixes, Windows 11 Fluent Design UI,
-  Windows x64 / ARM64 builds and packaging.
+  Simplified Chinese localization, Qt 6 compatibility fixes, Windows 11 Fluent Design (WinUI 3) UI,
+  macOS 27 native SwiftUI (Liquid Glass) UI, Windows x64 / ARM64 and macOS Universal (Intel + Apple Silicon)
+  builds and packaging.
   Copyright (C) 2026 Resher
-  Repository: https://gitea.resher.top/Resher/mh3u-se
+  Gitea repository:  https://gitea.resher.top/Resher/mh3u-se
+  GitHub repository: https://github.com/Resher/mh3u-se
 
 License:
   This program is free software: you can redistribute it and/or modify it under the
@@ -22,3 +24,7 @@ License:
   PARTICULAR PURPOSE. See the GNU General Public License for more details.
 
   See the LICENSE file for the full text of the GNU General Public License v3.0.
+
+Trademarks:
+  This is an unofficial third-party save editor and is not affiliated with CAPCOM or Nintendo.
+  Monster Hunter and related trademarks and copyrights belong to their respective owners.

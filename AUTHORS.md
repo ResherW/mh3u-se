@@ -6,10 +6,11 @@
 
 - **gocario** — Original author of [MH3U Save Editor](https://github.com/gocario/mh3u-se) (upstream tag `v1.2c`).
 
-## Localization & Windows Maintenance / 简体中文汉化与 Windows 版本维护
+## Localization & Cross-platform Maintenance / 简体中文汉化与跨平台维护
 
-- **Resher** — Simplified Chinese localization (26 game data tables and complete GUI), Qt 6 compatibility fixes, Windows 11 Fluent Design (WinUI 3) UI, storage/save robustness fixes, Windows x64 / ARM64 builds and packaging.
-  Repository: <https://gitea.resher.top/Resher/mh3u-se>
+- **Resher** — Simplified Chinese localization (26 game data tables and complete GUI), Qt 6 compatibility fixes, Windows 11 Fluent Design (WinUI 3) UI, macOS 27 native SwiftUI (Liquid Glass) UI, storage/save robustness fixes, Windows x64 / ARM64 and macOS Universal (Intel + Apple Silicon) builds and packaging.
+  - Gitea: <https://gitea.resher.top/Resher/mh3u-se>
+  - GitHub: <https://github.com/Resher/mh3u-se>
 
 ## License / 许可
 
