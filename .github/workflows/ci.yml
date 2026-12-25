@@ -1,0 +1,105 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  core-tests:
+    name: Core data & save round-trip (C++17)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build core test
+        run: |
+          g++ -std=c++17 -O2 -Wall -Wextra \
+            -I "app/MH3U Save Editor/MH3U Save Editor" \
+            "app/MH3U Save Editor/MH3U Save Editor/mh3u_ds.cpp" \
+            "app/MH3U Save Editor/MH3U Save Editor/mh3u_se.cpp" \
+            tests/test_core.cpp -o "$RUNNER_TEMP/test_core"
+
+      - name: Run core test
+        run: "$RUNNER_TEMP/test_core"
+
+  localization-data:
+    name: Chinese data parity (data/zh vs data/en)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+
+      - name: Verify 26 data files and identical line counts
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          languages = ("en", "zh", "fr")
+          tables = {lang: sorted(p.name for p in Path("data", lang).glob("*.txt")) for lang in languages}
+          for lang, files in tables.items():
+              assert len(files) == 26, f"data/{lang}: expected 26 files, found {len(files)}"
+          assert tables["en"] == tables["zh"] == tables["fr"], "data file sets differ between languages"
+
+          for name in tables["en"]:
+              en_lines = (Path("data/en") / name).read_text(encoding="utf-8").splitlines()
+              zh_lines = (Path("data/zh") / name).read_text(encoding="utf-8").splitlines()
+              assert len(en_lines) == len(zh_lines), (
+                  f"line count mismatch in {name}: en={len(en_lines)} zh={len(zh_lines)}"
+              )
+              assert len(en_lines) > 0, f"empty data file: {name}"
+          print("OK: 26 zh data files match en line-for-line")
+          PY
+
+  pr-title:
+    name: Conventional Commits (PR title)
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate PR title
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          pattern='^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([a-zA-Z0-9._/-]+\))?!?: .+'
+          if [[ ! "$PR_TITLE" =~ $pattern ]]; then
+            echo "::error::PR title must follow Conventional Commits, e.g. 'feat(macos): ...' or 'fix(windows)!: ...'"
+            echo "Got: $PR_TITLE"
+            exit 1
+          fi
+          echo "PR title OK: $PR_TITLE"
+
+  macos-build:
+    name: macOS SwiftUI Universal build
+    runs-on: macos-26
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Show toolchain
+        run: swift --version && xcodebuild -version
+
+      - name: Build Gitea edition (arm64 + x86_64)
+        run: ./scripts/build-macos.sh gitea
+
+      - name: Verify universal binary and version output
+        run: |
+          APP="dist/.macos-work/Gitea/MH3U Save Editor.app"
+          lipo -info "$APP/Contents/MacOS/MH3USaveEditor"
+          codesign --verify --deep --strict "$APP"
+          "$APP/Contents/MacOS/MH3USaveEditor" --version

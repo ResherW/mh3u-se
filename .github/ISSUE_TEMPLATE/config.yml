@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 安全漏洞报告 / Security Policy
+    url: https://github.com/Resher/mh3u-se/security/policy
+    about: 请勿在公开 Issue 中披露安全漏洞，按 SECURITY.md 私密报告。
+  - name: Gitea 仓库与发行版
+    url: https://gitea.resher.top/Resher/mh3u-se
+    about: 本地 Gitea 仓库，包含完整源码、Release 与校验文件。
+  - name: 上游项目 gocario/mh3u-se
+    url: https://github.com/gocario/mh3u-se
+    about: 原始 C++ 核心存档工具；涉及上游行为的问题可参考或反馈至上游。

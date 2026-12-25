@@ -37,5 +37,7 @@ screen/*
 build/
 build-*/
 dist/
+.build/
+.swiftpm/
 *.user
 .DS_Store

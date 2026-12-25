@@ -1,0 +1,114 @@
+name: Bug Report / 问题反馈
+description: 报告一个 Bug 或异常行为（请勿在公开 Issue 中上传个人存档原件）
+title: "[Bug]: "
+labels: ["bug", "triage"]
+assignees: []
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈！提交前请先搜索已有 Issue，并确认使用的是最新版本（v1.5.0 或更新）。
+        请**不要**直接上传包含个人进度的原始存档；如必须提供，请先备份并脱敏/构造最小复现存档。
+        安全问题请按 [SECURITY.md](https://github.com/Resher/mh3u-se/blob/main/SECURITY.md) 私密报告，不要公开发布。
+
+  - type: checkboxes
+    id: preflight
+    attributes:
+      label: 提交前确认
+      options:
+        - label: 我已搜索过现有 Issue，未找到相同问题
+          required: true
+        - label: 我使用的是最新版本，并已备份原始存档
+          required: true
+        - label: 我确认此问题不涉及未公开的安全漏洞
+          required: true
+
+  - type: dropdown
+    id: platform
+    attributes:
+      label: 平台与架构
+      options:
+        - macOS（Apple Silicon / arm64）
+        - macOS（Intel / x86_64）
+        - macOS（Universal，不确定当前架构）
+        - Windows 11（x64）
+        - Windows 11（ARM64）
+        - 其他（请在下方说明）
+    validations:
+      required: true
+
+  - type: input
+    id: os-version
+    attributes:
+      label: 系统版本
+      placeholder: 例如 macOS 27.3 / macOS 15.7 / Windows 11 24H2 (26100)
+    validations:
+      required: true
+
+  - type: dropdown
+    id: edition
+    attributes:
+      label: 发行渠道与安装方式
+      options:
+        - Gitea 版（DMG / ZIP）
+        - GitHub 版（DMG / ZIP）
+        - Windows x64 安装包（Setup.exe）
+        - Windows x64 便携版（portable.zip）
+        - Windows ARM64 安装包（Setup.exe）
+        - Windows ARM64 便携版（portable.zip）
+        - 自行从源码构建
+        - 其他
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: 应用版本
+      description: 可在「关于」页面或 `--version` 输出中查看
+      placeholder: 例如 1.5.0 (150)
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: 问题描述
+      description: 清晰描述发生了什么，以及你期望的结果
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      placeholder: |
+        1. 启动应用并点击「读取存档」
+        2. 选择 user1 存档
+        3. 打开「剑士背包」并修改……
+        4. 点击「保存存档」
+        5. 观察到……
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: 日志与自检输出
+      description: |
+        请粘贴以下命令的输出（如适用）：
+        - macOS：`--version`、`--selftest <savefile>`（请使用测试存档）、Console.app 中的崩溃日志
+        - Windows：`--version`、`--check`
+      render: text
+
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: 截图 / 录屏
+      description: 可拖入图片或补充说明（注意遮挡个人信息）
+
+  - type: textarea
+    id: extra
+    attributes:
+      label: 其他补充信息
+      description: 例如存档来源（3DS / Wii U / 模拟器）、数据语言（简体中文 / English / Français）、是否可稳定复现等
