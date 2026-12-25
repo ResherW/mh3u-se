@@ -86,7 +86,7 @@ QAboutDialog::QAboutDialog(QWidget *parent) : QDialog(parent)
                                QStringLiteral(MH3U_APP_UPSTREAM_URL))),
         devCard), 0, 1);
 
-    grid->addWidget(Win11::makeFieldLabel(QStringLiteral("简体中文汉化 / Windows 维护"), devCard), 1, 0, Qt::AlignTop);
+    grid->addWidget(Win11::makeFieldLabel(QStringLiteral("简体中文汉化 / macOS 与 Windows 维护"), devCard), 1, 0, Qt::AlignTop);
     grid->addWidget(makeRichLabel(
         nameStyle.arg(QString::fromUtf8(MH3U_APP_MAINTAINER),
                       linkHtml(QStringLiteral("https://gitea.resher.top/Resher/mh3u-se"),
@@ -110,7 +110,7 @@ QAboutDialog::QAboutDialog(QWidget *parent) : QDialog(parent)
     noticeLayout->addWidget(Win11::makeSectionTitle(QStringLiteral("版权与致谢"), noticeCard));
 
     QLabel *copyright = Win11::makeCaption(
-        QStringLiteral("MH3U Save Editor 原版由 gocario 开发并以 GPL-3.0 许可发布；本简体中文版由 Resher 在相同许可下完成全量汉化、Qt6 兼容性修复、Windows 11 Fluent 界面重构以及 Windows x64 / ARM64 版本打包。\n\n本软件是第三方存档编辑工具，与 CAPCOM / Nintendo 无任何关联；《怪物猎人》相关商标与版权归其各自权利人所有。"),
+        QStringLiteral("MH3U Save Editor 原版由 gocario 开发并以 GPL-3.0 许可发布；本简体中文版由 Resher 在相同许可下完成全量汉化、Qt6 兼容性修复、Windows 11 Fluent 界面重构、macOS 27 原生 SwiftUI 界面与 Universal 版本开发，以及 Windows x64 / ARM64 版本打包。\n\n本软件是第三方存档编辑工具，与 CAPCOM / Nintendo 无任何关联；《怪物猎人》相关商标与版权归其各自权利人所有。"),
         noticeCard);
     copyright->setTextInteractionFlags(Qt::TextSelectableByMouse);
     noticeLayout->addWidget(copyright);
@@ -122,6 +122,7 @@ QAboutDialog::QAboutDialog(QWidget *parent) : QDialog(parent)
 
     QPushButton *upstreamBtn = Win11::makeButton(QStringLiteral("上游 GitHub 仓库"), false, this);
     QPushButton *repoBtn = Win11::makeButton(QStringLiteral("本地化 Gitea 仓库"), false, this);
+    QPushButton *githubBtn = Win11::makeButton(QStringLiteral("GitHub 仓库"), false, this);
     QPushButton *closeBtn = Win11::makeButton(QStringLiteral("关闭"), true, this);
     closeBtn->setDefault(true);
     closeBtn->setMinimumWidth(88);
@@ -132,10 +133,14 @@ QAboutDialog::QAboutDialog(QWidget *parent) : QDialog(parent)
     connect(repoBtn, &QPushButton::clicked, this, []() {
         QDesktopServices::openUrl(QUrl(QStringLiteral(MH3U_APP_REPO_URL)));
     });
+    connect(githubBtn, &QPushButton::clicked, this, []() {
+        QDesktopServices::openUrl(QUrl(QStringLiteral(MH3U_APP_GITHUB_URL)));
+    });
     connect(closeBtn, &QPushButton::clicked, this, &QDialog::accept);
 
     footer->addWidget(upstreamBtn);
     footer->addWidget(repoBtn);
+    footer->addWidget(githubBtn);
     footer->addStretch(1);
     footer->addWidget(closeBtn);
     root->addLayout(footer);

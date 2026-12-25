@@ -279,7 +279,7 @@ MH3U_SV::MH3U_SV(QWidget *parent) : QWidget(parent)
             richLink(QStringLiteral("github.com/gocario/mh3u-se"), QStringLiteral(MH3U_APP_UPSTREAM_URL))),
         devCard), 0, 1);
 
-    devGrid->addWidget(Win11::makeFieldLabel(QStringLiteral("简体中文汉化 / Windows 维护"), devCard), 1, 0, Qt::AlignTop);
+    devGrid->addWidget(Win11::makeFieldLabel(QStringLiteral("简体中文汉化 / macOS 与 Windows 维护"), devCard), 1, 0, Qt::AlignTop);
     devGrid->addWidget(makeRichLabel(
         QStringLiteral("%1 · %2").arg(
             QString::fromUtf8(MH3U_APP_MAINTAINER),
