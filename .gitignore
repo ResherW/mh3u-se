@@ -32,3 +32,10 @@ save/*
 data/*.txt
 release/*
 screen/*
+
+# Local builds and packaged artifacts
+build/
+build-*/
+dist/
+*.user
+.DS_Store

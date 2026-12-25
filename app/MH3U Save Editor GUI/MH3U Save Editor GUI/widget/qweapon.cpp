@@ -8,10 +8,10 @@ QWeapon::QWeapon(weapon_t *weapon, QWidget *parent) : QEquipment(NULL, parent)
     this->weapon = weapon;
 
     m_equipmentType = new QComboBox(this);
-    m_equipmentType->addItem("(None)", 0);
+    m_equipmentType->addItem(QStringLiteral("(无)"), 0);
     for (uint32_t i = 0; i < MH3U_DS::equipmentTypes()->size(); i++)
     {
-        m_equipmentType->addItem(QString(MH3U_DS::equipmentTypes()->at(i).identifier.c_str()), MH3U_DS::equipmentTypes()->at(i).count);
+        m_equipmentType->addItem(QString::fromUtf8(MH3U_DS::equipmentTypes()->at(i).identifier.c_str()), MH3U_DS::equipmentTypes()->at(i).count);
     }
 
     m_foo12 = new QSpinBox(this);
@@ -89,10 +89,10 @@ QWeapon::QWeapon(weapon_t *weapon, QWidget *parent) : QEquipment(NULL, parent)
     }
 
     m_identifier = new QComboBox(this);
-    m_identifier->addItem("(None)", 0);
+    m_identifier->addItem(QStringLiteral("(无)"), 0);
     for (uint32_t i = 0; i < identifier->size(); i++)
     {
-        m_identifier->addItem(QString(identifier->at(i).identifier.c_str()), identifier->at(i).count);
+        m_identifier->addItem(QString::fromUtf8(identifier->at(i).identifier.c_str()), identifier->at(i).count);
     }
     identifier = NULL;
 
@@ -112,14 +112,14 @@ QWeapon::QWeapon(weapon_t *weapon, QWidget *parent) : QEquipment(NULL, parent)
     m_firstJewelIdentifier = new QComboBox(this);
     m_secondJewelIdentifier = new QComboBox(this);
     m_thirdJewelIdentifier = new QComboBox(this);
-    m_firstJewelIdentifier->addItem("(None)", 0);
-    m_secondJewelIdentifier->addItem("(None)", 0);
-    m_thirdJewelIdentifier->addItem("(None)", 0);
+    m_firstJewelIdentifier->addItem(QStringLiteral("(无)"), 0);
+    m_secondJewelIdentifier->addItem(QStringLiteral("(无)"), 0);
+    m_thirdJewelIdentifier->addItem(QStringLiteral("(无)"), 0);
     for (uint32_t i = 0; i < MH3U_DS::jewels()->size(); i++)
     {
-        m_firstJewelIdentifier->addItem(QString(MH3U_DS::jewels()->at(i).identifier.c_str()), MH3U_DS::jewels()->at(i).count);
-        m_secondJewelIdentifier->addItem(QString(MH3U_DS::jewels()->at(i).identifier.c_str()), MH3U_DS::jewels()->at(i).count);
-        m_thirdJewelIdentifier->addItem(QString(MH3U_DS::jewels()->at(i).identifier.c_str()), MH3U_DS::jewels()->at(i).count);
+        m_firstJewelIdentifier->addItem(QString::fromUtf8(MH3U_DS::jewels()->at(i).identifier.c_str()), MH3U_DS::jewels()->at(i).count);
+        m_secondJewelIdentifier->addItem(QString::fromUtf8(MH3U_DS::jewels()->at(i).identifier.c_str()), MH3U_DS::jewels()->at(i).count);
+        m_thirdJewelIdentifier->addItem(QString::fromUtf8(MH3U_DS::jewels()->at(i).identifier.c_str()), MH3U_DS::jewels()->at(i).count);
     }
 
     m_foo81 = new QSpinBox(this);
@@ -130,18 +130,18 @@ QWeapon::QWeapon(weapon_t *weapon, QWidget *parent) : QEquipment(NULL, parent)
     m_foo82->setMaximum(0xff);
 
     QGridLayout *layout = new QGridLayout(this);
-    layout->addWidget(new QLabel("Equipment type", this), 0, 0);
-    layout->addWidget(new QLabel("Unknown", this), 0, 1);
-    layout->addWidget(new QLabel("Identifier", this), 0, 2);
-    layout->addWidget(new QLabel("Unknown", this), 0, 3);
-    layout->addWidget(new QLabel("Unknown", this), 0, 4);
-    layout->addWidget(new QLabel("Unknown", this), 0, 5);
-    layout->addWidget(new QLabel("Unknown", this), 0, 6);
-    layout->addWidget(new QLabel("First Jewel's Identifier", this), 0, 7);
-    layout->addWidget(new QLabel("Second Jewel's Identifier", this), 0, 8);
-    layout->addWidget(new QLabel("Third Jewel's Identifier", this), 0, 9);
-    layout->addWidget(new QLabel("Unknown", this), 0, 10);
-    layout->addWidget(new QLabel("Unknown", this), 0, 11);
+    layout->addWidget(new QLabel(QStringLiteral("装备类型"), this), 0, 0);
+    layout->addWidget(new QLabel(QStringLiteral("未知"), this), 0, 1);
+    layout->addWidget(new QLabel(QStringLiteral("武器名称"), this), 0, 2);
+    layout->addWidget(new QLabel(QStringLiteral("未知"), this), 0, 3);
+    layout->addWidget(new QLabel(QStringLiteral("未知"), this), 0, 4);
+    layout->addWidget(new QLabel(QStringLiteral("未知"), this), 0, 5);
+    layout->addWidget(new QLabel(QStringLiteral("未知"), this), 0, 6);
+    layout->addWidget(new QLabel(QStringLiteral("第1装饰珠"), this), 0, 7);
+    layout->addWidget(new QLabel(QStringLiteral("第2装饰珠"), this), 0, 8);
+    layout->addWidget(new QLabel(QStringLiteral("第3装饰珠"), this), 0, 9);
+    layout->addWidget(new QLabel(QStringLiteral("未知"), this), 0, 10);
+    layout->addWidget(new QLabel(QStringLiteral("未知"), this), 0, 11);
     layout->addWidget(m_equipmentType, 1, 0);
     layout->addWidget(m_foo12, 1, 1);
     layout->addWidget(m_identifier, 1, 2);
@@ -155,7 +155,7 @@ QWeapon::QWeapon(weapon_t *weapon, QWidget *parent) : QEquipment(NULL, parent)
     layout->addWidget(m_foo81, 1, 10);
     layout->addWidget(m_foo82, 1, 11);
     this->setLayout(layout);
-    this->setWindowTitle("Single weapon editor");
+    this->setWindowTitle(QStringLiteral("单件武器编辑"));
 
     this->load();
 }
@@ -180,7 +180,7 @@ void QWeapon::load()
     m_foo42->setValue(weapon->foo42);
     m_firstJewelIdentifier->setCurrentIndex(m_firstJewelIdentifier->findData(weapon->firstJewelIdentifier));
     m_secondJewelIdentifier->setCurrentIndex(m_secondJewelIdentifier->findData(weapon->secondJewelIdentifier));
-    m_thirdJewelIdentifier->setCurrentIndex(m_firstJewelIdentifier->findData(weapon->thirdJewelIdentifier));
+    m_thirdJewelIdentifier->setCurrentIndex(m_thirdJewelIdentifier->findData(weapon->thirdJewelIdentifier));
     m_foo81->setValue(weapon->foo81);
     m_foo82->setValue(weapon->foo82);
 }

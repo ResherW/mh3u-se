@@ -1,5 +1,7 @@
 #include "mh3u_ds.hpp"
 
+#include <filesystem>
+
 lang_t MH3U_DS::_lang = LANG_NONE;
 
 dataset_t* MH3U_DS::_faces = NULL;
@@ -103,18 +105,18 @@ bool MH3U_DS::deleteData(void)
 		cdelete(MH3U_DS::_headArmors);
 		cdelete(MH3U_DS::_charms);
 		cdelete(MH3U_DS::_gsWeapons);
-		cdelete(MH3U_DS::_hWeapons);
 		cdelete(MH3U_DS::_snsWeapons);
 		cdelete(MH3U_DS::_hWeapons);
-        cdelete(MH3U_DS::_lWeapons);
-        cdelete(MH3U_DS::_hbgWeapons);
-        cdelete(MH3U_DS::_lbgWeapons);
+		cdelete(MH3U_DS::_lWeapons);
+		cdelete(MH3U_DS::_hbgWeapons);
+		cdelete(MH3U_DS::_lbgWeapons);
 		cdelete(MH3U_DS::_lsWeapons);
 		cdelete(MH3U_DS::_saWeapons);
 		cdelete(MH3U_DS::_glWeapons);
 		cdelete(MH3U_DS::_bowWeapons);
 		cdelete(MH3U_DS::_dbWeapons);
 		cdelete(MH3U_DS::_hhWeapons);
+		MH3U_DS::_lang = LANG_NONE;
 	}
 	catch (std::exception e)
 	{
@@ -248,54 +250,45 @@ const dataset_t* MH3U_DS::hhWeapons(void)
 dataset_t* MH3U_DS::readFile(std::string filename)
 {
 	dataset_t* dataset = NULL;
-	
-	std::stringstream ss;
-	std::ifstream fs;
-	uint8_t tmp_c;
 
 	try
 	{
-		fs.open(filename.c_str(), std::ifstream::in);
-		
+		std::ifstream fs;
+		fs.open(std::filesystem::u8path(filename), std::ifstream::in);
+
 		if (!fs)
 		{
 			std::cout << "File not found: " << filename << std::endl;
 			return NULL;
 		}
-		
-		while(fs.good())
-		{
-			fs.read((char*)&tmp_c, 1);
-			if (fs.good()) ss.write((char*)&tmp_c, 1);
-		}
-		fs.close();
 
 		dataset = new dataset_t();
-	
-		const uint32_t bufferSize = 32;
-		char* buffer = new char[bufferSize];
 
+		std::string line;
 		uint32_t count = 1;
-		while(ss.good())
+		while (std::getline(fs, line))
 		{
-			ss.getline(buffer, bufferSize);
+			if (!line.empty() && line.back() == '\r')
+			{
+				line.pop_back();
+			}
 
 			dataitem_t dataitem;
-			dataitem.identifier = buffer;
+			dataitem.identifier = line;
 			dataitem.count = count;
 			dataset->push_back(dataitem);
 
 			count++;
 		}
 
+		fs.close();
 		return dataset;
 	}
-	catch(std::exception e)
+	catch (...)
 	{
-		cdelete(dataset);
+		delete dataset;
 		return NULL;
 	}
-
 }
 
 
@@ -323,6 +316,10 @@ std::string MH3U_DS::folderLang(const lang_t &lang)
 		case LANG_FR:
 		{
 			return "fr/";
+		}
+		case LANG_ZH:
+		{
+			return "zh/";
 		}
 		case LANG_NONE:
 		default:

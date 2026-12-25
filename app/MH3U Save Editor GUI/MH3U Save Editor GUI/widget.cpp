@@ -2,7 +2,7 @@
 
 Widget::Widget(QWidget *parent) : QWidget(parent)
 {
-    QPushButton *btn = new QPushButton("Button", this);
+    QPushButton *btn = new QPushButton(QStringLiteral("按钮"), this);
 
     connect(btn, SIGNAL(clicked(bool)), this, SLOT(clicked()));
 }

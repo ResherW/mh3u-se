@@ -8,10 +8,10 @@ QCharm::QCharm(charm_t *charm, QWidget *parent) : QEquipment(NULL, parent)
     this->charm = charm;
 
     m_equipmentType = new QComboBox(this);
-    m_equipmentType->addItem("(None)", 0);
+    m_equipmentType->addItem(QStringLiteral("(无)"), 0);
     for (uint32_t i = 0; i < MH3U_DS::equipmentTypes()->size(); i++)
     {
-        m_equipmentType->addItem(QString(MH3U_DS::equipmentTypes()->at(i).identifier.c_str()), MH3U_DS::equipmentTypes()->at(i).count);
+        m_equipmentType->addItem(QString::fromUtf8(MH3U_DS::equipmentTypes()->at(i).identifier.c_str()), MH3U_DS::equipmentTypes()->at(i).count);
     }
 
     m_slotsCount = new QSpinBox(this);
@@ -19,20 +19,20 @@ QCharm::QCharm(charm_t *charm, QWidget *parent) : QEquipment(NULL, parent)
     m_slotsCount->setMaximum(0xff);
 
     m_identifier = new QComboBox(this);
-    m_identifier->addItem("(None)", 0);
+    m_identifier->addItem(QStringLiteral("(无)"), 0);
     for (uint32_t i = 0; i < MH3U_DS::charms()->size(); i++)
     {
-        m_identifier->addItem(QString(MH3U_DS::charms()->at(i).identifier.c_str()), MH3U_DS::charms()->at(i).count);
+        m_identifier->addItem(QString::fromUtf8(MH3U_DS::charms()->at(i).identifier.c_str()), MH3U_DS::charms()->at(i).count);
     }
 
     m_firstSkillIdentifier = new QComboBox(this);
     m_secondSkillIdentifier = new QComboBox(this);
-    m_firstSkillIdentifier->addItem("(None)", 0);
-    m_secondSkillIdentifier->addItem("(None)", 0);
+    m_firstSkillIdentifier->addItem(QStringLiteral("(无)"), 0);
+    m_secondSkillIdentifier->addItem(QStringLiteral("(无)"), 0);
     for (uint32_t i = 0; i < MH3U_DS::skills()->size(); i++)
     {
-        m_firstSkillIdentifier->addItem(QString(MH3U_DS::skills()->at(i).identifier.c_str()), MH3U_DS::skills()->at(i).count);
-        m_secondSkillIdentifier->addItem(QString(MH3U_DS::skills()->at(i).identifier.c_str()), MH3U_DS::skills()->at(i).count);
+        m_firstSkillIdentifier->addItem(QString::fromUtf8(MH3U_DS::skills()->at(i).identifier.c_str()), MH3U_DS::skills()->at(i).count);
+        m_secondSkillIdentifier->addItem(QString::fromUtf8(MH3U_DS::skills()->at(i).identifier.c_str()), MH3U_DS::skills()->at(i).count);
     }
     m_firstSkillValue = new QSpinBox(this);
     m_firstSkillValue->setMinimum(0x00);
@@ -44,14 +44,14 @@ QCharm::QCharm(charm_t *charm, QWidget *parent) : QEquipment(NULL, parent)
     m_firstJewelIdentifier = new QComboBox(this);
     m_secondJewelIdentifier = new QComboBox(this);
     m_thirdJewelIdentifier = new QComboBox(this);
-    m_firstJewelIdentifier->addItem("(None)", 0);
-    m_secondJewelIdentifier->addItem("(None)", 0);
-    m_thirdJewelIdentifier->addItem("(None)", 0);
+    m_firstJewelIdentifier->addItem(QStringLiteral("(无)"), 0);
+    m_secondJewelIdentifier->addItem(QStringLiteral("(无)"), 0);
+    m_thirdJewelIdentifier->addItem(QStringLiteral("(无)"), 0);
     for (uint32_t i = 0; i < MH3U_DS::jewels()->size(); i++)
     {
-        m_firstJewelIdentifier->addItem(QString(MH3U_DS::jewels()->at(i).identifier.c_str()), MH3U_DS::jewels()->at(i).count);
-        m_secondJewelIdentifier->addItem(QString(MH3U_DS::jewels()->at(i).identifier.c_str()), MH3U_DS::jewels()->at(i).count);
-        m_thirdJewelIdentifier->addItem(QString(MH3U_DS::jewels()->at(i).identifier.c_str()), MH3U_DS::jewels()->at(i).count);
+        m_firstJewelIdentifier->addItem(QString::fromUtf8(MH3U_DS::jewels()->at(i).identifier.c_str()), MH3U_DS::jewels()->at(i).count);
+        m_secondJewelIdentifier->addItem(QString::fromUtf8(MH3U_DS::jewels()->at(i).identifier.c_str()), MH3U_DS::jewels()->at(i).count);
+        m_thirdJewelIdentifier->addItem(QString::fromUtf8(MH3U_DS::jewels()->at(i).identifier.c_str()), MH3U_DS::jewels()->at(i).count);
     }
 
     m_foo81 = new QSpinBox(this);
@@ -63,18 +63,18 @@ QCharm::QCharm(charm_t *charm, QWidget *parent) : QEquipment(NULL, parent)
 
 
     QGridLayout *layout = new QGridLayout(this);
-    layout->addWidget(new QLabel("Equipment type", this), 0, 0);
-    layout->addWidget(new QLabel("Slots count", this), 0, 1);
-    layout->addWidget(new QLabel("Identifier", this), 0, 2);
-    layout->addWidget(new QLabel("First Skill's Identifier", this), 0, 3);
-    layout->addWidget(new QLabel("First Skill's Value", this), 0, 4);
-    layout->addWidget(new QLabel("Second Skill's Identifier", this), 0, 5);
-    layout->addWidget(new QLabel("Second Skill's Value", this), 0, 6);
-    layout->addWidget(new QLabel("First Jewel's Identifier", this), 0, 7);
-    layout->addWidget(new QLabel("Second Jewel's Identifier", this), 0, 8);
-    layout->addWidget(new QLabel("Third Jewel's Identifier", this), 0, 9);
-    layout->addWidget(new QLabel("Unknown", this), 0, 10);
-    layout->addWidget(new QLabel("Unknown", this), 0, 11);
+    layout->addWidget(new QLabel(QStringLiteral("装备类型"), this), 0, 0);
+    layout->addWidget(new QLabel(QStringLiteral("孔数"), this), 0, 1);
+    layout->addWidget(new QLabel(QStringLiteral("护石名称"), this), 0, 2);
+    layout->addWidget(new QLabel(QStringLiteral("第1技能"), this), 0, 3);
+    layout->addWidget(new QLabel(QStringLiteral("第1技能值"), this), 0, 4);
+    layout->addWidget(new QLabel(QStringLiteral("第2技能"), this), 0, 5);
+    layout->addWidget(new QLabel(QStringLiteral("第2技能值"), this), 0, 6);
+    layout->addWidget(new QLabel(QStringLiteral("第1装饰珠"), this), 0, 7);
+    layout->addWidget(new QLabel(QStringLiteral("第2装饰珠"), this), 0, 8);
+    layout->addWidget(new QLabel(QStringLiteral("第3装饰珠"), this), 0, 9);
+    layout->addWidget(new QLabel(QStringLiteral("未知"), this), 0, 10);
+    layout->addWidget(new QLabel(QStringLiteral("未知"), this), 0, 11);
     layout->addWidget(m_equipmentType, 1, 0);
     layout->addWidget(m_slotsCount, 1, 1);
     layout->addWidget(m_identifier, 1, 2);
@@ -88,7 +88,7 @@ QCharm::QCharm(charm_t *charm, QWidget *parent) : QEquipment(NULL, parent)
     layout->addWidget(m_foo81, 1, 10);
     layout->addWidget(m_foo82, 1, 11);
     this->setLayout(layout);
-    this->setWindowTitle("Single charm editor");
+    this->setWindowTitle(QStringLiteral("单个护石编辑"));
 
     this->load();
 }

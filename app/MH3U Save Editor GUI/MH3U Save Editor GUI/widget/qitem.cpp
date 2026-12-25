@@ -7,10 +7,10 @@ QItem::QItem(item_t *item, QWidget *parent) : QDialog(parent)
     this->item = item;
 
     m_id = new QComboBox(this);
-    m_id->addItem("(None)", 0);
+    m_id->addItem(QStringLiteral("(无)"), 0);
     for (uint32_t i = 0; i < MH3U_DS::items()->size(); i++)
     {
-        m_id->addItem(QString(MH3U_DS::items()->at(i).identifier.c_str()), MH3U_DS::items()->at(i).count);
+        m_id->addItem(QString::fromUtf8(MH3U_DS::items()->at(i).identifier.c_str()), MH3U_DS::items()->at(i).count);
     }
 
     //m_id = new QSpinBox(this);
@@ -25,7 +25,7 @@ QItem::QItem(item_t *item, QWidget *parent) : QDialog(parent)
     layout->addWidget(m_id);
     layout->addWidget(m_count);
     this->setLayout(layout);
-    this->setWindowTitle("Single item editor");
+    this->setWindowTitle(QStringLiteral("单个道具编辑"));
 
     this->load();
 }

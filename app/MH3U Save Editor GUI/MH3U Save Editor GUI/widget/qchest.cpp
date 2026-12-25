@@ -1,6 +1,5 @@
 #include "qchest.hpp"
 
-#include <QSignalMapper>
 #include <QGridLayout>
 #include <QPushButton>
 #include <QTabWidget>
@@ -9,16 +8,13 @@ QChest::QChest(MH3U_SE *mh3u, QWidget *parent) : QWidget(parent)
 {
     this->mh3u = mh3u;
 
-    QSignalMapper *signalMapper = new QSignalMapper(this);
-    connect(signalMapper, SIGNAL(mapped(int)), this, SLOT(buttonClicked(int)));
-
     QTabWidget *tabs = new QTabWidget(this);
     QWidget *tab;
     QGridLayout *tab_layout;
     for (uint32_t i = 0; i < 10; i++)
     {
         tab = new QWidget(this);
-        tabs->addTab(tab, QString("Panel ") + QString::number(i+1));
+        tabs->addTab(tab, QStringLiteral("第 %1 页").arg(i + 1));
 
         tab_layout = new QGridLayout(tab);
         tab->setLayout(tab_layout);
@@ -31,15 +27,16 @@ QChest::QChest(MH3U_SE *mh3u, QWidget *parent) : QWidget(parent)
 
             tab_layout->addWidget(m_buttons[i][j], j / 10, j % 10);
 
-            signalMapper->setMapping(m_buttons[i][j], i * 100 + j);
-            connect(m_buttons[i][j], SIGNAL(clicked(bool)), signalMapper, SLOT(map()));
+            connect(m_buttons[i][j], &QPushButton::clicked, this, [this, i, j]() {
+                buttonClicked(i * 100 + j);
+            });
         }
     }
 
     QLayout *main_layout = new QGridLayout(this);
     main_layout->addWidget(tabs);
     this->setLayout(main_layout);
-    this->setWindowTitle("Chest editor");
+    this->setWindowTitle(QStringLiteral("物品箱编辑"));
 }
 
 QChest::~QChest()
@@ -50,9 +47,8 @@ QChest::~QChest()
 
 void QChest::buttonClicked(int id)
 {
-    // std::cout << "Button " << id << " clicked!" << std::endl;
-
     QItem *qitem = new QItem(&(this->mh3u->savedata->chest[id / 100][id % 100]), this);
+    qitem->setAttribute(Qt::WA_DeleteOnClose);
     qitem->setModal(true);
     qitem->exec();
 

@@ -1,5 +1,8 @@
 #include "mh3u_se.hpp"
 
+#include <cstring>
+#include <filesystem>
+
 
 MH3U_SE::MH3U_SE()
 {
@@ -27,23 +30,24 @@ bool MH3U_SE::loaded()
 
 bool MH3U_SE::load(std::string input)
 {
-	std::stringstream ss;
 	std::ifstream fs;
-	uint8_t tmp_c;
 
 	try
 	{
-		fs.open(input.c_str(), std::fstream::in | std::fstream::binary);
-	
+		fs.open(std::filesystem::u8path(input), std::fstream::in | std::fstream::binary);
+
 		if (!fs)
 		{
 			return false;
 		}
 
-		while(fs.good())
+		memset(buffer, 0, sizeof(buffer));
+
+		fs.read((char*)buffer, SAVEFILE_SIZE);
+		if (fs.gcount() < (std::streamsize)SAVEFILE_SIZE)
 		{
-			fs.read((char*)&tmp_c, 1);
-			ss.write((char*)&tmp_c, 1);
+			fs.close();
+			return false;
 		}
 		fs.close();
 
@@ -51,78 +55,62 @@ bool MH3U_SE::load(std::string input)
 
 		cdelete(savedata);
 		savedata = new save_t();
-	
-		ss.seekg(SEX_OFFSET, ss.beg);
-		ss.read((char*)&(savedata->sex), SEX_SIZE);
 
-		ss.seekg(FACE_OFFSET, ss.beg);
-		ss.read((char*)&(savedata->face), FACE_SIZE);
+		auto readBuffer = [this](uint32_t pos, uint8_t* ptr, uint32_t size)
+		{
+			if (pos + size <= SAVEFILE_SIZE)
+			{
+				memcpy(ptr, buffer + pos, size);
+			}
+		};
 
-		ss.seekg(HAIR_OFFSET, ss.beg);
-		ss.read((char*)&(savedata->hair), HAIR_SIZE);
+		readBuffer(SEX_OFFSET, (uint8_t*)&(savedata->sex), SEX_SIZE);
+		readBuffer(FACE_OFFSET, (uint8_t*)&(savedata->face), FACE_SIZE);
+		readBuffer(HAIR_OFFSET, (uint8_t*)&(savedata->hair), HAIR_SIZE);
+		readBuffer(NAME_OFFSET, (uint8_t*)(savedata->name), NAME_SIZE);
+		readBuffer(MONEY_OFFSET, (uint8_t*)&(savedata->money), MONEY_SIZE);
+		readBuffer(VOICE_OFFSET, (uint8_t*)&(savedata->voice), VOICE_SIZE);
 
-		ss.seekg(NAME_OFFSET, ss.beg);
-		ss.read((char*) (savedata->name), NAME_SIZE);
-
-		ss.seekg(MONEY_OFFSET, ss.beg);
-		ss.read((char*)&(savedata->money), MONEY_SIZE);
-	
-		ss.seekg(VOICE_OFFSET, ss.beg);
-		ss.read((char*)&(savedata->voice), VOICE_SIZE);
-
-		ss.seekg(INVENTORY_OFFSET, ss.beg);
 		for (uint32_t i = 0; i < 3; i++)
 		{
 			for (uint32_t j = 0; j < 8; j++)
 			{
-				ss.read((char*)&(savedata->inventory[i][j].id), SHORT_SIZE);
-				ss.read((char*)&(savedata->inventory[i][j].count), SHORT_SIZE);
+				readBuffer(INVENTORY_OFFSET + ITEM_SIZE * (j + i*8), (uint8_t*)&(savedata->inventory[i][j].id), SHORT_SIZE);
+				readBuffer(INVENTORY_OFFSET + ITEM_SIZE * (j + i*8) + SHORT_SIZE, (uint8_t*)&(savedata->inventory[i][j].count), SHORT_SIZE);
 			}
 		}
 
-		ss.seekg(POUCH_OFFSET, ss.beg);
 		for (uint32_t i = 0; i < 4; i++)
 		{
 			for (uint32_t j = 0; j < 8; j++)
 			{
-				ss.read((char*)&(savedata->pouch[i][j].id), SHORT_SIZE);
-				ss.read((char*)&(savedata->pouch[i][j].count), SHORT_SIZE);
+				readBuffer(POUCH_OFFSET + ITEM_SIZE * (j + i*8), (uint8_t*)&(savedata->pouch[i][j].id), SHORT_SIZE);
+				readBuffer(POUCH_OFFSET + ITEM_SIZE * (j + i*8) + SHORT_SIZE, (uint8_t*)&(savedata->pouch[i][j].count), SHORT_SIZE);
 			}
 		}
-	
-		ss.seekg(CHEST_OFFSET, ss.beg);
+
 		for (uint32_t i = 0; i < 10; i++)
 		{
 			for (uint32_t j = 0; j < 100; j++)
 			{
-				ss.read((char*)&(savedata->chest[i][j].id), SHORT_SIZE);
-				ss.read((char*)&(savedata->chest[i][j].count), SHORT_SIZE);
+				readBuffer(CHEST_OFFSET + ITEM_SIZE * (j + i*100), (uint8_t*)&(savedata->chest[i][j].id), SHORT_SIZE);
+				readBuffer(CHEST_OFFSET + ITEM_SIZE * (j + i*100) + SHORT_SIZE, (uint8_t*)&(savedata->chest[i][j].count), SHORT_SIZE);
 			}
 		}
 
-		ss.seekg(BOX_OFFSET, ss.beg);
 		for (uint32_t i = 0; i < 10; i++)
 		{
 			for (uint32_t j = 0; j < 100; j++)
 			{
-				ss.read((char*)&(savedata->box[i][j]), EQUIPMENT_SIZE);
+				readBuffer(BOX_OFFSET + EQUIPMENT_SIZE * (j + i*100), (uint8_t*)(savedata->box[i][j]), EQUIPMENT_SIZE);
 			}
 		}
-		
-		ss.seekg(MOGAPOINT_OFFSET, ss.beg);
-		ss.read((char*)&(savedata->mogapoint), MOGAPOINT_SIZE);
 
+		readBuffer(MOGAPOINT_OFFSET, (uint8_t*)&(savedata->mogapoint), MOGAPOINT_SIZE);
 
-		ss.seekg(0, ss.beg);
-		for (uint32_t i = 0; ss.good() && i < SAVEFILE_SIZE; i++)
-		{
-			ss.read((char*)&tmp_c, BYTE_SIZE);
-			buffer[i] = tmp_c;
-		}
-		
 		return true;
 	}
-	catch (std::exception e)
+	catch (...)
 	{
 		cdelete(savedata);
 		std::cout << "Problem with ::load!" << std::endl;
@@ -145,7 +133,7 @@ bool MH3U_SE::save(std::string output)
 	{
 		if (!writeBuffer()) return false;
 
-		fs.open(output.c_str(), std::fstream::out | std::fstream::binary);
+		fs.open(std::filesystem::u8path(output), std::fstream::out | std::fstream::binary);
 
 		if (!fs)
 		{
@@ -159,10 +147,11 @@ bool MH3U_SE::save(std::string output)
 		}
 
 		fs.close();
+		this->filename = output;
 
 		return true;
 	}
-	catch(std::exception e)
+	catch (...)
 	{
 		std::cout << "Problem with ::save!" << std::endl;
 		return false;

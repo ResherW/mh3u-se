@@ -10,10 +10,10 @@ QEquipment::QEquipment(equipment_t *equipment, QWidget *parent) : QDialog(parent
     this->equipment = equipment;
 
     m_equipmentType = new QComboBox(this);
-    m_equipmentType->addItem("(None)", 0);
+    m_equipmentType->addItem(QStringLiteral("(无)"), 0);
     for (uint32_t i = 0; i < MH3U_DS::equipmentTypes()->size(); i++)
     {
-        m_equipmentType->addItem(QString(MH3U_DS::equipmentTypes()->at(i).identifier.c_str()), MH3U_DS::equipmentTypes()->at(i).count);
+        m_equipmentType->addItem(QString::fromUtf8(MH3U_DS::equipmentTypes()->at(i).identifier.c_str()), MH3U_DS::equipmentTypes()->at(i).count);
     }
 
     //m_foo11 = new QSpinBox(this);
@@ -84,7 +84,7 @@ QEquipment::QEquipment(equipment_t *equipment, QWidget *parent) : QDialog(parent
     layout->addWidget(m_foo81);
     layout->addWidget(m_foo82);
     this->setLayout(layout);
-    this->setWindowTitle("Single equipment editor");
+    this->setWindowTitle(QStringLiteral("单件装备通用编辑"));
 
     this->load();
 }

@@ -21,6 +21,7 @@ typedef enum lang_t
 	LANG_NONE = 0,
 	LANG_EN = 1,
 	LANG_FR = 2,
+	LANG_ZH = 3,
 } lang_t;
 
 /* --------- Class --------- */
