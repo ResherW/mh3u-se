@@ -28,8 +28,10 @@ rm -rf "build-macos-arm64" "build-macos-x86_64"
 swift build -c release --triple "arm64-apple-macosx${MIN_MACOS}" --scratch-path "build-macos-arm64"
 swift build -c release --triple "x86_64-apple-macosx${MIN_MACOS}" --scratch-path "build-macos-x86_64"
 
-ARM64_BIN="build-macos-arm64/out/Products/Release/${EXECUTABLE_NAME}"
-X86_64_BIN="build-macos-x86_64/out/Products/Release/${EXECUTABLE_NAME}"
+ARM64_BIN_DIR="$(swift build -c release --triple "arm64-apple-macosx${MIN_MACOS}" --scratch-path "build-macos-arm64" --show-bin-path)"
+X86_64_BIN_DIR="$(swift build -c release --triple "x86_64-apple-macosx${MIN_MACOS}" --scratch-path "build-macos-x86_64" --show-bin-path)"
+ARM64_BIN="${ARM64_BIN_DIR}/${EXECUTABLE_NAME}"
+X86_64_BIN="${X86_64_BIN_DIR}/${EXECUTABLE_NAME}"
 for bin in "$ARM64_BIN" "$X86_64_BIN"; do
     if [ ! -f "$bin" ]; then
         echo "Build output not found: $bin" >&2
