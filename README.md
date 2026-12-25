@@ -67,7 +67,7 @@
 
 | 文件 | 说明 |
 | --- | --- |
-| `MH3U-Save-Editor-zh-CN-macOS-universal-Gitea.dmg` | Gitea 版磁盘映像（随 Gitea Release 发布；也可在 GitHub Release 的对应渠道获取） |
+| `MH3U-Save-Editor-zh-CN-macOS-universal-Gitea.dmg` | Gitea 版磁盘映像（随 Gitea Release 发布） |
 | `MH3U-Save-Editor-zh-CN-macOS-universal-Gitea.zip` | Gitea 版便携压缩包 |
 | `MH3U-Save-Editor-zh-CN-macOS-universal-GitHub.dmg` | GitHub 版磁盘映像（随 GitHub Release 发布） |
 | `MH3U-Save-Editor-zh-CN-macOS-universal-GitHub.zip` | GitHub 版便携压缩包 |
