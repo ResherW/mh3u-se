@@ -16,11 +16,14 @@ class QArmor : public QEquipment
 public:
     explicit QArmor(armor_t *armor, QWidget *parent = 0);
 
-protected:
-    void closeEvent(QCloseEvent *);
+public slots:
+    void accept() override;
+    void reject() override;
 
 private:
-    armor_t *armor;
+    armor_t *armor = NULL;
+    armor_t m_original{};
+    bool m_hasOriginal = false;
     QComboBox *m_equipmentType;
     QSpinBox *m_upgradeLevel;
     QComboBox *m_identifier;

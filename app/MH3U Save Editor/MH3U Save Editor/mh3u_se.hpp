@@ -140,6 +140,7 @@ class MH3U_SE
 
 		// Propriété : `filename`
 		void setFilename(std::string output);
+		const std::string &getFilename() const { return filename; }
 		// Propriété bool : `savedata`
 		bool loaded();
 

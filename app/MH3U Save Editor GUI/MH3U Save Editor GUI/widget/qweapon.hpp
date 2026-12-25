@@ -14,11 +14,14 @@ class QWeapon : public QEquipment
 public:
     explicit QWeapon(weapon_t *weapon, QWidget *parent = 0);
 
-protected:
-    void closeEvent(QCloseEvent *);
+public slots:
+    void accept() override;
+    void reject() override;
 
 private:
-    weapon_t *weapon;
+    weapon_t *weapon = NULL;
+    weapon_t m_original{};
+    bool m_hasOriginal = false;
     QComboBox *m_equipmentType;
     QSpinBox *m_foo12;
     QComboBox *m_identifier;

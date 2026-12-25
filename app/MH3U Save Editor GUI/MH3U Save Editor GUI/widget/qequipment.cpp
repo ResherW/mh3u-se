@@ -1,13 +1,26 @@
 #include "qequipment.hpp"
+#include "win11theme.hpp"
 
-#include <QHBoxLayout>
+#include <QFrame>
+#include <QGridLayout>
+#include <QLabel>
+#include <QPushButton>
+#include <QVBoxLayout>
+
+#include <cstring>
 
 QEquipment::QEquipment(equipment_t *equipment, QWidget *parent) : QDialog(parent)
 {
+    this->equipment = equipment;
     if (equipment == NULL)
         return;
 
-    this->equipment = equipment;
+    memcpy(m_original, *equipment, EQUIPMENT_SIZE);
+    m_hasOriginal = true;
+
+    QVBoxLayout *root = Win11::createDialogLayout(this,
+        QStringLiteral("单件装备通用编辑"),
+        QStringLiteral("直接编辑装备的 16 个原始字节（高级操作，请谨慎修改）。"));
 
     m_equipmentType = new QComboBox(this);
     m_equipmentType->addItem(QStringLiteral("(无)"), 0);
@@ -16,9 +29,6 @@ QEquipment::QEquipment(equipment_t *equipment, QWidget *parent) : QDialog(parent
         m_equipmentType->addItem(QString::fromUtf8(MH3U_DS::equipmentTypes()->at(i).identifier.c_str()), MH3U_DS::equipmentTypes()->at(i).count);
     }
 
-    //m_foo11 = new QSpinBox(this);
-    //m_foo11->setMinimum(0x00);
-    //m_foo11->setMaximum(0xff);
     m_foo12 = new QSpinBox(this);
     m_foo12->setMinimum(0x00);
     m_foo12->setMaximum(0xff);
@@ -65,32 +75,50 @@ QEquipment::QEquipment(equipment_t *equipment, QWidget *parent) : QDialog(parent
     m_foo82->setMinimum(0x00);
     m_foo82->setMaximum(0xff);
 
+    QFrame *card = Win11::makeCard(this);
+    QGridLayout *grid = new QGridLayout(card);
+    grid->setContentsMargins(20, 18, 20, 18);
+    grid->setHorizontalSpacing(10);
+    grid->setVerticalSpacing(6);
 
-    QHBoxLayout *layout = new QHBoxLayout(this);
-    layout->addWidget(m_equipmentType);
-    layout->addWidget(m_foo12);
-    layout->addWidget(m_foo21);
-    layout->addWidget(m_foo22);
-    layout->addWidget(m_foo31);
-    layout->addWidget(m_foo32);
-    layout->addWidget(m_foo41);
-    layout->addWidget(m_foo42);
-    layout->addWidget(m_foo51);
-    layout->addWidget(m_foo52);
-    layout->addWidget(m_foo61);
-    layout->addWidget(m_foo62);
-    layout->addWidget(m_foo71);
-    layout->addWidget(m_foo72);
-    layout->addWidget(m_foo81);
-    layout->addWidget(m_foo82);
-    this->setLayout(layout);
-    this->setWindowTitle(QStringLiteral("单件装备通用编辑"));
+    QWidget *spins[16] = {
+        m_equipmentType, m_foo12, m_foo21, m_foo22,
+        m_foo31, m_foo32, m_foo41, m_foo42,
+        m_foo51, m_foo52, m_foo61, m_foo62,
+        m_foo71, m_foo72, m_foo81, m_foo82
+    };
+    const QString labels[16] = {
+        QStringLiteral("类型"), QStringLiteral("字节 1"), QStringLiteral("字节 2"), QStringLiteral("字节 3"),
+        QStringLiteral("字节 4"), QStringLiteral("字节 5"), QStringLiteral("字节 6"), QStringLiteral("字节 7"),
+        QStringLiteral("字节 8"), QStringLiteral("字节 9"), QStringLiteral("字节 10"), QStringLiteral("字节 11"),
+        QStringLiteral("字节 12"), QStringLiteral("字节 13"), QStringLiteral("字节 14"), QStringLiteral("字节 15")
+    };
 
+    for (int i = 0; i < 16; ++i)
+    {
+        const int r = i / 8;
+        const int c = i % 8;
+        grid->addWidget(Win11::makeFieldLabel(labels[i], card), r * 2, c);
+        spins[i]->setParent(card);
+        spins[i]->setMinimumWidth(64);
+        grid->addWidget(spins[i], r * 2 + 1, c);
+    }
+
+    root->addWidget(card);
+
+    Win11::DialogButtons buttons = Win11::addDialogButtons(this, QStringLiteral("保存"));
+    connect(buttons.save, &QPushButton::clicked, this, &QEquipment::accept);
+    connect(buttons.cancel, &QPushButton::clicked, this, &QEquipment::reject);
+
+    this->setMinimumWidth(680);
     this->load();
 }
 
 void QEquipment::load()
 {
+    if (!equipment)
+        return;
+
     m_equipmentType->setCurrentIndex(m_equipmentType->findData((*equipment)[ 0]));
     m_foo12->setValue((*equipment)[ 1]);
     m_foo21->setValue((*equipment)[ 2]);
@@ -111,6 +139,9 @@ void QEquipment::load()
 
 void QEquipment::save()
 {
+    if (!equipment)
+        return;
+
     (*equipment)[ 0] = (uint8_t) m_equipmentType->currentData().toInt();
     (*equipment)[ 1] = m_foo12->value();
     (*equipment)[ 2] = m_foo21->value();
@@ -129,7 +160,15 @@ void QEquipment::save()
     (*equipment)[15] = m_foo82->value();
 }
 
-void QEquipment::closeEvent(QCloseEvent *)
+void QEquipment::accept()
 {
     save();
+    QDialog::accept();
+}
+
+void QEquipment::reject()
+{
+    if (equipment && m_hasOriginal)
+        memcpy(*equipment, m_original, EQUIPMENT_SIZE);
+    QDialog::reject();
 }

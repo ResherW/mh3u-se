@@ -1,31 +1,50 @@
 #include "qitem.hpp"
+#include "win11theme.hpp"
 
-#include <QHBoxLayout>
+#include <QGridLayout>
+#include <QLabel>
+#include <QPushButton>
 
 QItem::QItem(item_t *item, QWidget *parent) : QDialog(parent)
 {
     this->item = item;
+    this->m_original = *item;
 
-    m_id = new QComboBox(this);
+    QVBoxLayout *root = Win11::createDialogLayout(this,
+        QStringLiteral("单个道具编辑"),
+        QStringLiteral("选择道具并设置持有数量。"));
+
+    QFrame *card = Win11::makeCard(this);
+    QGridLayout *layout = new QGridLayout(card);
+    layout->setContentsMargins(20, 18, 20, 18);
+    layout->setHorizontalSpacing(16);
+    layout->setVerticalSpacing(10);
+    layout->setColumnStretch(1, 1);
+
+    m_id = new QComboBox(card);
+    m_id->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
+    m_id->setMinimumContentsLength(22);
     m_id->addItem(QStringLiteral("(无)"), 0);
     for (uint32_t i = 0; i < MH3U_DS::items()->size(); i++)
     {
         m_id->addItem(QString::fromUtf8(MH3U_DS::items()->at(i).identifier.c_str()), MH3U_DS::items()->at(i).count);
     }
 
-    //m_id = new QSpinBox(this);
-    //m_id->setMinimum(0x0000);
-    //m_id->setMaximum(0xffff);
-
-    m_count = new QSpinBox(this);
+    m_count = new QSpinBox(card);
     m_count->setMinimum(0x0000);
     m_count->setMaximum(0xffff);
+    m_count->setMaximumWidth(180);
 
-    QHBoxLayout *layout = new QHBoxLayout(this);
-    layout->addWidget(m_id);
-    layout->addWidget(m_count);
-    this->setLayout(layout);
-    this->setWindowTitle(QStringLiteral("单个道具编辑"));
+    layout->addWidget(Win11::makeFieldLabel(QStringLiteral("道具名称"), card), 0, 0);
+    layout->addWidget(m_id, 0, 1);
+    layout->addWidget(Win11::makeFieldLabel(QStringLiteral("数量"), card), 1, 0);
+    layout->addWidget(m_count, 1, 1, Qt::AlignLeft);
+
+    root->addWidget(card);
+
+    Win11::DialogButtons buttons = Win11::addDialogButtons(this, QStringLiteral("保存"));
+    connect(buttons.save, &QPushButton::clicked, this, &QItem::accept);
+    connect(buttons.cancel, &QPushButton::clicked, this, &QItem::reject);
 
     this->load();
 }
@@ -42,7 +61,15 @@ void QItem::save()
     item->count = m_count->value();
 }
 
-void QItem::closeEvent(QCloseEvent *)
+void QItem::accept()
 {
     save();
+    QDialog::accept();
+}
+
+void QItem::reject()
+{
+    if (item)
+        *item = m_original;
+    QDialog::reject();
 }

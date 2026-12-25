@@ -13,6 +13,9 @@
 
 #include <QWidget>
 
+class QLabel;
+class QPushButton;
+
 class MH3U_SV : public QWidget
 {
     Q_OBJECT
@@ -23,6 +26,8 @@ public:
     void refresh();
 
 private:
+    void updateDashboard();
+
     MH3U_SE *mh3u;
     QPushButton *characterButton;
     QPushButton *inventoryButton;
@@ -30,8 +35,22 @@ private:
     QPushButton *chestButton;
     QPushButton *boxButton;
     QPushButton *optButton;
+    QPushButton *aboutButton;
     QPushButton *loadButton;
     QPushButton *saveButton;
+
+    QPushButton *quickLoadButton;
+    QPushButton *quickSaveButton;
+    QPushButton *quickCharacterButton;
+    QPushButton *quickBoxButton;
+
+    QLabel *statusPill;
+    QLabel *savePathValue;
+    QLabel *charNameValue;
+    QLabel *moneyValue;
+    QLabel *mogaValue;
+    QLabel *charDetailValue;
+    QLabel *hintLabel;
 
 public slots:
     void openQCharacter();
@@ -41,6 +60,7 @@ public slots:
     void openQBox();
 
     void openQOptions();
+    void openQAbout();
 
     void loadFile();
     void saveFile();

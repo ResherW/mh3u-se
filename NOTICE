@@ -1,0 +1,24 @@
+MH3U Save Editor — Simplified Chinese Edition
+===============================================
+
+Original work:
+  MH3U Save Editor
+  Copyright (C) gocario
+  Upstream repository: https://github.com/gocario/mh3u-se (tag v1.2c)
+
+Modified work:
+  Simplified Chinese localization, Qt 6 compatibility fixes, Windows 11 Fluent Design UI,
+  Windows x64 / ARM64 builds and packaging.
+  Copyright (C) 2026 Resher
+  Repository: https://gitea.resher.top/Resher/mh3u-se
+
+License:
+  This program is free software: you can redistribute it and/or modify it under the
+  terms of the GNU General Public License as published by the Free Software Foundation,
+  either version 3 of the License, or (at your option) any later version.
+
+  This program is distributed in the hope that it will be useful, but WITHOUT ANY
+  WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+  PARTICULAR PURPOSE. See the GNU General Public License for more details.
+
+  See the LICENSE file for the full text of the GNU General Public License v3.0.

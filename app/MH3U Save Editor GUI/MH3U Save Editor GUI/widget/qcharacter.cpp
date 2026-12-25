@@ -1,15 +1,33 @@
 #include "qcharacter.hpp"
+#include "win11theme.hpp"
 
+#include <QByteArray>
+#include <QFrame>
 #include <QGridLayout>
 #include <QLabel>
-#include <QCloseEvent>
-#include <QByteArray>
+#include <QPushButton>
+#include <QVBoxLayout>
 
 #include <cstring>
 
 QCharacter::QCharacter(MH3U_SE *mh3u, QWidget *parent) : QDialog(parent)
 {
     this->mh3u = mh3u;
+
+    if (mh3u && mh3u->savedata)
+    {
+        m_origSex = mh3u->savedata->sex;
+        m_origFace = mh3u->savedata->face;
+        m_origHair = mh3u->savedata->hair;
+        m_origVoice = mh3u->savedata->voice;
+        memcpy(m_origName, mh3u->savedata->name, NAME_SIZE);
+        m_origMoney = mh3u->savedata->money;
+        m_origMoga = mh3u->savedata->mogapoint;
+    }
+
+    QVBoxLayout *root = Win11::createDialogLayout(this,
+        QStringLiteral("角色数据编辑"),
+        QStringLiteral("修改猎人的名字、外观、金钱、声线与莫加点数。角色名上限为 10 字节（约 3 个汉字或 10 个英文字符）。"));
 
     m_sexs = new QComboBox(this);
     for (uint32_t i = 0; i < MH3U_DS::sexs()->size(); i++)
@@ -31,6 +49,7 @@ QCharacter::QCharacter(MH3U_SE *mh3u, QWidget *parent) : QDialog(parent)
 
     m_name = new QLineEdit(this);
     m_name->setMaxLength(NAME_SIZE);
+    m_name->setMinimumWidth(200);
     m_name->setToolTip(QStringLiteral("存档角色名上限为 10 字节（约 3 个汉字或 10 个英文字符）"));
     m_money = new QSpinBox(this);
     m_money->setMinimum(0x0000000);
@@ -46,25 +65,39 @@ QCharacter::QCharacter(MH3U_SE *mh3u, QWidget *parent) : QDialog(parent)
     m_mogapoint->setMinimum(0x0000000);
     m_mogapoint->setMaximum(0xfffffff);
 
+    QFrame *card = Win11::makeCard(this);
+    QGridLayout *layout = new QGridLayout(card);
+    layout->setContentsMargins(20, 18, 20, 18);
+    layout->setHorizontalSpacing(16);
+    layout->setVerticalSpacing(10);
+    layout->setColumnStretch(0, 1);
+    layout->setColumnStretch(1, 1);
+    layout->setColumnStretch(2, 1);
+    layout->setColumnStretch(3, 1);
 
-    QGridLayout *layout = new QGridLayout(this);
-    layout->addWidget(new QLabel(QStringLiteral("性别"), this), 0, 0);
-    layout->addWidget(new QLabel(QStringLiteral("脸型"), this), 0, 1);
-    layout->addWidget(new QLabel(QStringLiteral("发型"), this), 0, 2);
-    layout->addWidget(new QLabel(QStringLiteral("名字"), this), 0, 3);
-    layout->addWidget(new QLabel(QStringLiteral("金钱"), this), 0, 4);
-    layout->addWidget(new QLabel(QStringLiteral("声线"), this), 0, 5);
-    layout->addWidget(new QLabel(QStringLiteral("莫加点数"), this), 0, 6);
-    layout->addWidget(m_sexs, 1, 0);
-    layout->addWidget(m_faces, 1, 1);
-    layout->addWidget(m_hairs, 1, 2);
-    layout->addWidget(m_name, 1, 3);
-    layout->addWidget(m_money, 1, 4);
-    layout->addWidget(m_voices, 1, 5);
-    layout->addWidget(m_mogapoint, 1, 6);
-    this->setLayout(layout);
-    this->setWindowTitle(QStringLiteral("角色数据编辑"));
+    layout->addWidget(Win11::makeFieldLabel(QStringLiteral("名字"), card), 0, 0);
+    layout->addWidget(Win11::makeFieldLabel(QStringLiteral("性别"), card), 0, 1);
+    layout->addWidget(Win11::makeFieldLabel(QStringLiteral("脸型"), card), 0, 2);
+    layout->addWidget(Win11::makeFieldLabel(QStringLiteral("发型"), card), 0, 3);
+    layout->addWidget(m_name, 1, 0);
+    layout->addWidget(m_sexs, 1, 1);
+    layout->addWidget(m_faces, 1, 2);
+    layout->addWidget(m_hairs, 1, 3);
 
+    layout->addWidget(Win11::makeFieldLabel(QStringLiteral("金钱"), card), 2, 0);
+    layout->addWidget(Win11::makeFieldLabel(QStringLiteral("莫加点数"), card), 2, 1);
+    layout->addWidget(Win11::makeFieldLabel(QStringLiteral("声线"), card), 2, 2);
+    layout->addWidget(m_money, 3, 0);
+    layout->addWidget(m_mogapoint, 3, 1);
+    layout->addWidget(m_voices, 3, 2);
+
+    root->addWidget(card);
+
+    Win11::DialogButtons buttons = Win11::addDialogButtons(this, QStringLiteral("保存"));
+    connect(buttons.save, &QPushButton::clicked, this, &QCharacter::accept);
+    connect(buttons.cancel, &QPushButton::clicked, this, &QCharacter::reject);
+
+    this->setMinimumWidth(700);
     this->load();
 }
 
@@ -72,7 +105,6 @@ QCharacter::~QCharacter()
 {
     this->mh3u = NULL;
 }
-
 
 void QCharacter::load()
 {
@@ -119,7 +151,23 @@ void QCharacter::save()
     mh3u->savedata->mogapoint = m_mogapoint->value();
 }
 
-void QCharacter::closeEvent(QCloseEvent *)
+void QCharacter::accept()
 {
     save();
+    QDialog::accept();
+}
+
+void QCharacter::reject()
+{
+    if (mh3u && mh3u->savedata)
+    {
+        mh3u->savedata->sex = m_origSex;
+        mh3u->savedata->face = m_origFace;
+        mh3u->savedata->hair = m_origHair;
+        mh3u->savedata->voice = m_origVoice;
+        memcpy(mh3u->savedata->name, m_origName, NAME_SIZE);
+        mh3u->savedata->money = m_origMoney;
+        mh3u->savedata->mogapoint = m_origMoga;
+    }
+    QDialog::reject();
 }

@@ -1,0 +1,63 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [1.4.0] - 2026-12-25
+
+### Added / 新增
+- **Windows 11 Fluent Design (WinUI 3) 界面重构**
+  - 主窗口改为 NavigationView 风格侧边导航 + 概览仪表盘卡片布局
+  - 全部编辑对话框统一为 ContentDialog 风格：标题、说明、卡片内容、右下角「取消 / 保存」按钮
+  - 采用 Windows 11 字体排版（Segoe UI Variable / Microsoft YaHei UI）与 Fluent 浅色 / 深色配色，自动跟随系统颜色模式切换
+  - Windows 原生 DWM 窗口效果：圆角窗口、沉浸式深色标题栏、标题栏 / 边框 / 文字颜色与 Mica 表面配色一致
+  - 新增应用图标与矢量风格导航图标，所有控件加入圆角、悬停 / 按下 / 焦点 / 禁用状态
+  - 背包 / 物品箱 / 装备箱格子重新排布，并增加道具名称、装备名称悬停提示
+- **开发者信息与标准致谢**
+  - 新增「关于」对话框，按标准格式展示原始开发者 `gocario`（上游 GitHub 仓库）与简体中文汉化 / Windows 维护者 `Resher`（Gitea 仓库）
+  - 新增 `AUTHORS.md`、`NOTICE`、`CHANGELOG.md`（Keep a Changelog 格式）
+  - Windows 可执行文件与安装包加入标准 `VERSIONINFO` 资源（公司、版权、原项目与本地化仓库链接、应用图标）
+  - 新增 `--version` 命令行参数输出应用版本、作者与许可证信息
+- **Windows ARM64 原生版本**
+  - 新增 `MH3U-Save-Editor-zh-CN-winarm64-portable.zip` 便携版与 `MH3U-Save-Editor-zh-CN-arm64-Setup.exe` 安装包
+  - 使用 llvm-mingw (aarch64-w64-mingw32) 与 Qt 6.9.3 ARM64 构建
+- **交互改进**
+  - 对话框支持「保存 / 取消」：取消或关闭窗口会还原原始数据，避免误改存档
+  - 保存对话框默认定位到当前存档路径；保存成功后概览页显示保存位置
+  - 概览页显示当前存档路径、角色名、金钱、莫加点数与角色外观摘要
+
+### Changed / 变更
+- 版本号升级至 `1.4.0`
+- 安装包按架构区分安装目录、开始菜单目录、快捷方式与卸载注册表项，支持在同一台 ARM64 Windows 设备上并存 x64 与 ARM64 版本
+- 安装包与卸载程序改用应用图标，安装 / 卸载注册表写入 64 位视图
+- 构建脚本 `scripts/build-windows.sh` 支持 `x64`、`arm64`、`all` 三种目标
+
+### Fixed / 修复
+- 修复对话框取消 / 关闭时无法回滚修改的问题
+- 修正装备箱点击格子时对话窗口未释放引发的内存泄漏
+
+## [1.3.0] - 2026-12-25
+
+### Added / 新增
+- 完整简体中文数据表 `data/zh/`（26 个数据文件，5242 行），行号与 ID 映射与 `data/en/` 严格一致
+- 图形界面全量简体中文汉化，默认语言为简体中文，保留 English / Français 切换
+- 新增原生 Qt 6 `CMakeLists.txt`、Windows 交叉编译脚本 `scripts/build-windows.sh` 与 NSIS 中文安装包脚本 `packaging/installer.nsi`
+- 新增 `--check` 自检参数与核心测试 `tests/test_core.cpp`
+
+### Fixed / 修复
+- 修复数据读取固定 32 字节缓冲区导致 UTF-8 中文截断与越界问题
+- 修复 Qt 6 移除 `QSignalMapper` 导致的编译问题
+- 修复防具 / 武器第三装饰珠误用第一装饰珠下拉框的问题
+- 修复 `MH3U_DS::deleteData()` 中 `_gsWeapons` 未释放与 `_hWeapons` 重复释放的问题
+- 存档读写改用 `std::filesystem::u8path`，支持中文路径，并校验存档大小（0x8A00 = 35328 字节）
+- 修复角色名 10 字节上限的 UTF-8 安全截断与空字符终止
+
+### Windows Packages / Windows 发布包
+- `MH3U-Save-Editor-zh-CN-Setup.exe`（x64 安装包）
+- `MH3U-Save-Editor-zh-CN-win64-portable.zip`（x64 便携版）
+
+## Upstream
+
+- [gocario/mh3u-se](https://github.com/gocario/mh3u-se) `v1.2c` — original project.

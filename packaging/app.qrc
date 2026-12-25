@@ -1,0 +1,12 @@
+<RCC>
+  <qresource prefix="/icons">
+    <file alias="app.ico">icons/app.ico</file>
+    <file alias="app_256.png">icons/app_256.png</file>
+    <file alias="check-dark.png">icons/check-dark.png</file>
+    <file alias="check-light.png">icons/check-light.png</file>
+    <file alias="chevron-down-dark.png">icons/chevron-down-dark.png</file>
+    <file alias="chevron-down-light.png">icons/chevron-down-light.png</file>
+    <file alias="chevron-up-dark.png">icons/chevron-up-dark.png</file>
+    <file alias="chevron-up-light.png">icons/chevron-up-light.png</file>
+  </qresource>
+</RCC>

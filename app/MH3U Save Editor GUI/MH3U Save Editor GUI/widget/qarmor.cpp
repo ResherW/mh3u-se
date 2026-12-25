@@ -1,11 +1,24 @@
 #include "qarmor.hpp"
+#include "win11theme.hpp"
 
+#include <QFrame>
 #include <QGridLayout>
 #include <QLabel>
+#include <QPushButton>
+#include <QVBoxLayout>
 
 QArmor::QArmor(armor_t *armor, QWidget *parent) : QEquipment(NULL, parent)
 {
     this->armor = armor;
+    if (armor)
+    {
+        m_original = *armor;
+        m_hasOriginal = true;
+    }
+
+    QVBoxLayout *root = Win11::createDialogLayout(this,
+        QStringLiteral("单件防具编辑"),
+        QStringLiteral("修改防具类型、名称、强化等级、装饰珠与颜色分量。"));
 
     m_equipmentType = new QComboBox(this);
     m_equipmentType->addItem(QStringLiteral("(无)"), 0);
@@ -54,6 +67,8 @@ QArmor::QArmor(armor_t *armor, QWidget *parent) : QEquipment(NULL, parent)
     }
 
     m_identifier = new QComboBox(this);
+    m_identifier->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
+    m_identifier->setMinimumContentsLength(16);
     m_identifier->addItem(QStringLiteral("(无)"), 0);
     for (uint32_t i = 0; i < identifier->size(); i++)
     {
@@ -77,6 +92,11 @@ QArmor::QArmor(armor_t *armor, QWidget *parent) : QEquipment(NULL, parent)
     m_firstJewelIdentifier = new QComboBox(this);
     m_secondJewelIdentifier = new QComboBox(this);
     m_thirdJewelIdentifier = new QComboBox(this);
+    for (QComboBox *combo : {m_firstJewelIdentifier, m_secondJewelIdentifier, m_thirdJewelIdentifier})
+    {
+        combo->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
+        combo->setMinimumContentsLength(12);
+    }
     m_firstJewelIdentifier->addItem(QStringLiteral("(无)"), 0);
     m_secondJewelIdentifier->addItem(QStringLiteral("(无)"), 0);
     m_thirdJewelIdentifier->addItem(QStringLiteral("(无)"), 0);
@@ -94,49 +114,58 @@ QArmor::QArmor(armor_t *armor, QWidget *parent) : QEquipment(NULL, parent)
     m_foo82->setMinimum(0x00);
     m_foo82->setMaximum(0xff);
 
+    QFrame *card = Win11::makeCard(this);
+    QGridLayout *layout = new QGridLayout(card);
+    layout->setContentsMargins(20, 18, 20, 18);
+    layout->setHorizontalSpacing(16);
+    layout->setVerticalSpacing(10);
+    layout->setColumnStretch(0, 1);
+    layout->setColumnStretch(1, 1);
+    layout->setColumnStretch(2, 2);
 
-    QGridLayout *layout = new QGridLayout(this);
-    layout->addWidget(new QLabel(QStringLiteral("装备类型"), this), 0, 0);
-    layout->addWidget(new QLabel(QStringLiteral("强化等级"), this), 0, 1);
-    layout->addWidget(new QLabel(QStringLiteral("装备名称"), this), 0, 2);
-    layout->addWidget(new QLabel(QStringLiteral("未知"), this), 0, 3);
-    layout->addWidget(new QLabel(QStringLiteral("蓝色分量"), this), 0, 4);
-    layout->addWidget(new QLabel(QStringLiteral("绿色分量"), this), 0, 5);
-    layout->addWidget(new QLabel(QStringLiteral("红色分量"), this), 0, 6);
-    layout->addWidget(new QLabel(QStringLiteral("第1装饰珠"), this), 0, 7);
-    layout->addWidget(new QLabel(QStringLiteral("第2装饰珠"), this), 0, 8);
-    layout->addWidget(new QLabel(QStringLiteral("第3装饰珠"), this), 0, 9);
-    layout->addWidget(new QLabel(QStringLiteral("未知"), this), 0, 10);
-    layout->addWidget(new QLabel(QStringLiteral("未知"), this), 0, 11);
+    layout->addWidget(Win11::makeFieldLabel(QStringLiteral("装备类型"), card), 0, 0);
+    layout->addWidget(Win11::makeFieldLabel(QStringLiteral("强化等级"), card), 0, 1);
+    layout->addWidget(Win11::makeFieldLabel(QStringLiteral("装备名称"), card), 0, 2);
     layout->addWidget(m_equipmentType, 1, 0);
     layout->addWidget(m_upgradeLevel, 1, 1);
     layout->addWidget(m_identifier, 1, 2);
-    layout->addWidget(m_foo31, 1, 3);
-    layout->addWidget(m_blueComponent, 1, 4);
-    layout->addWidget(m_greenComponent, 1, 5);
-    layout->addWidget(m_redComponent, 1, 6);
-    layout->addWidget(m_firstJewelIdentifier, 1, 7);
-    layout->addWidget(m_secondJewelIdentifier, 1, 8);
-    layout->addWidget(m_thirdJewelIdentifier, 1, 9);
-    layout->addWidget(m_foo81, 1, 10);
-    layout->addWidget(m_foo82, 1, 11);
-    this->setLayout(layout);
-    this->setWindowTitle(QStringLiteral("单件防具编辑"));
 
+    layout->addWidget(Win11::makeFieldLabel(QStringLiteral("第1装饰珠"), card), 2, 0);
+    layout->addWidget(Win11::makeFieldLabel(QStringLiteral("第2装饰珠"), card), 2, 1);
+    layout->addWidget(Win11::makeFieldLabel(QStringLiteral("第3装饰珠"), card), 2, 2);
+    layout->addWidget(m_firstJewelIdentifier, 3, 0);
+    layout->addWidget(m_secondJewelIdentifier, 3, 1);
+    layout->addWidget(m_thirdJewelIdentifier, 3, 2);
+
+    layout->addWidget(Win11::makeFieldLabel(QStringLiteral("红色分量"), card), 4, 0);
+    layout->addWidget(Win11::makeFieldLabel(QStringLiteral("绿色分量"), card), 4, 1);
+    layout->addWidget(Win11::makeFieldLabel(QStringLiteral("蓝色分量"), card), 4, 2);
+    layout->addWidget(m_redComponent, 5, 0);
+    layout->addWidget(m_greenComponent, 5, 1);
+    layout->addWidget(m_blueComponent, 5, 2);
+
+    layout->addWidget(Win11::makeFieldLabel(QStringLiteral("未知 1"), card), 6, 0);
+    layout->addWidget(Win11::makeFieldLabel(QStringLiteral("未知 2"), card), 6, 1);
+    layout->addWidget(Win11::makeFieldLabel(QStringLiteral("未知 3"), card), 6, 2);
+    layout->addWidget(m_foo31, 7, 0);
+    layout->addWidget(m_foo81, 7, 1);
+    layout->addWidget(m_foo82, 7, 2);
+
+    root->addWidget(card);
+
+    Win11::DialogButtons buttons = Win11::addDialogButtons(this, QStringLiteral("保存"));
+    connect(buttons.save, &QPushButton::clicked, this, &QArmor::accept);
+    connect(buttons.cancel, &QPushButton::clicked, this, &QArmor::reject);
+
+    this->setMinimumWidth(680);
     this->load();
 }
 
-
-void QArmor::closeEvent(QCloseEvent *)
-{
-    save();
-
-    armor = NULL;
-}
-
-
 void QArmor::load()
 {
+    if (!armor)
+        return;
+
     m_equipmentType->setCurrentIndex(m_equipmentType->findData(armor->equipmentType));
     m_upgradeLevel->setValue(armor->upgradeLevel);
     m_identifier->setCurrentIndex(m_identifier->findData(armor->identifier));
@@ -165,4 +194,17 @@ void QArmor::save()
     armor->thirdJewelIdentifier = (uint16_t) m_thirdJewelIdentifier->currentData().toInt();
     armor->foo81 = m_foo81->value();
     armor->foo82 = m_foo82->value();
+}
+
+void QArmor::accept()
+{
+    save();
+    QDialog::accept();
+}
+
+void QArmor::reject()
+{
+    if (armor && m_hasOriginal)
+        *armor = m_original;
+    QDialog::reject();
 }

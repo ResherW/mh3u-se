@@ -12,11 +12,13 @@ class QOption : public QDialog
 public:
     explicit QOption(QWidget *parent = 0);
 
-protected:
-    void closeEvent(QCloseEvent *);
+public slots:
+    void accept() override;
+    void reject() override;
 
 private:
     QComboBox *m_languageButton;
+    lang_t m_originalLang;
 
     void load();
     void save();

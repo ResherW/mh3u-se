@@ -16,11 +16,14 @@ class QCharm : public QEquipment
 public:
     explicit QCharm(charm_t *charm, QWidget *parent = 0);
 
-protected:
-    void closeEvent(QCloseEvent *);
+public slots:
+    void accept() override;
+    void reject() override;
 
 private:
-    charm_t *charm;
+    charm_t *charm = NULL;
+    charm_t m_original{};
+    bool m_hasOriginal = false;
     QComboBox *m_equipmentType;
     QSpinBox *m_slotsCount;
     QComboBox *m_identifier;

@@ -14,11 +14,14 @@ class QEquipment : public QDialog
 public:
     explicit QEquipment(equipment_t *equipment, QWidget *parent = 0);
 
-protected:
-    void closeEvent(QCloseEvent *);
+public slots:
+    void accept() override;
+    void reject() override;
 
 private:
-    equipment_t *equipment;
+    equipment_t *equipment = NULL;
+    equipment_t m_original{};
+    bool m_hasOriginal = false;
     QComboBox *m_equipmentType;
     QSpinBox *m_foo12;
     QSpinBox *m_foo21;

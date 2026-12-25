@@ -1,29 +1,50 @@
 #include "qbox.hpp"
+#include "lookup.hpp"
+#include "win11theme.hpp"
 
+#include <QFrame>
 #include <QGridLayout>
+#include <QHBoxLayout>
+#include <QLabel>
 #include <QPushButton>
 #include <QTabWidget>
+#include <QVBoxLayout>
 
 QBox::QBox(MH3U_SE *mh3u, QWidget *parent) : QWidget(parent)
 {
     this->mh3u = mh3u;
 
+    setObjectName(QStringLiteral("appRoot"));
+    setAttribute(Qt::WA_StyledBackground, true);
+    setWindowTitle(QStringLiteral("装备箱编辑"));
+    setMinimumSize(780, 680);
+
+    QVBoxLayout *root = new QVBoxLayout(this);
+    root->setContentsMargins(24, 20, 24, 20);
+    root->setSpacing(12);
+    root->addWidget(Win11::makeTitle(QStringLiteral("装备箱编辑"), this));
+    root->addWidget(Win11::makeCaption(QStringLiteral("点击格子可编辑对应装备；装备箱共 10 页 × 100 格。"), this));
+
     QTabWidget *tabs = new QTabWidget(this);
-    QWidget *tab;
-    QGridLayout *tab_layout;
     for (uint32_t i = 0; i < 10; i++)
     {
-        tab = new QWidget(this);
-        tabs->addTab(tab, QStringLiteral("第 %1 页").arg(i + 1));
+        QWidget *tab = new QWidget(tabs);
+        tab->setObjectName(QStringLiteral("slotPage"));
+        QGridLayout *tab_layout = new QGridLayout(tab);
+        tab_layout->setContentsMargins(16, 16, 16, 16);
+        tab_layout->setSpacing(6);
 
-        tab_layout = new QGridLayout(tab);
-        tab->setLayout(tab_layout);
+        tabs->addTab(tab, QStringLiteral("第 %1 页").arg(i + 1));
 
         for (uint32_t j = 0; j < 100; j++)
         {
-            m_buttons[i][j] = new QPushButton(QString::number(mh3u->savedata->box[i][j][2] + mh3u->savedata->box[i][j][3] * 0x100), tab);
-            m_buttons[i][j]->setFixedHeight(48);
-            m_buttons[i][j]->setFixedWidth(48);
+            const equipment_t &eq = mh3u->savedata->box[i][j];
+            const uint16_t id = (uint16_t)(eq[2] + eq[3] * 0x100);
+            m_buttons[i][j] = new QPushButton(QString::number(id), tab);
+            m_buttons[i][j]->setObjectName(QStringLiteral("slotButtonLarge"));
+            m_buttons[i][j]->setFixedSize(44, 44);
+            m_buttons[i][j]->setCursor(Qt::PointingHandCursor);
+            m_buttons[i][j]->setToolTip(MH3U_Lookup::equipmentTooltip(eq));
 
             tab_layout->addWidget(m_buttons[i][j], j / 10, j % 10);
 
@@ -31,12 +52,20 @@ QBox::QBox(MH3U_SE *mh3u, QWidget *parent) : QWidget(parent)
                 buttonClicked(i * 100 + j);
             });
         }
+        tab_layout->setRowStretch(10, 1);
+        tab_layout->setColumnStretch(10, 1);
     }
+    root->addWidget(tabs, 1);
 
-    QLayout *main_layout = new QGridLayout(this);
-    main_layout->addWidget(tabs);
-    this->setLayout(main_layout);
-    this->setWindowTitle(QStringLiteral("装备箱编辑"));
+    QHBoxLayout *footer = new QHBoxLayout();
+    footer->addStretch(1);
+    QPushButton *closeButton = Win11::makeButton(QStringLiteral("关闭"), true, this);
+    closeButton->setMinimumWidth(88);
+    connect(closeButton, &QPushButton::clicked, this, &QWidget::close);
+    footer->addWidget(closeButton);
+    root->addLayout(footer);
+
+    this->setLayout(root);
 }
 
 QBox::~QBox()
@@ -103,5 +132,8 @@ void QBox::buttonClicked(int id)
 
     } while (oldType != newType);
 
-    m_buttons[id / 100][id % 100]->setText(QString::number(this->mh3u->savedata->box[id / 100][id % 100][2] + this->mh3u->savedata->box[id / 100][id % 100][3] * 0x100));
+    const equipment_t &eq = this->mh3u->savedata->box[id / 100][id % 100];
+    const uint16_t eqId = (uint16_t)(eq[2] + eq[3] * 0x100);
+    m_buttons[id / 100][id % 100]->setText(QString::number(eqId));
+    m_buttons[id / 100][id % 100]->setToolTip(MH3U_Lookup::equipmentTooltip(eq));
 }

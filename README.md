@@ -1,8 +1,19 @@
-# MH3U Save Editor（简体中文汉化版）
+# MH3U Save Editor（简体中文汉化版 · Windows 11 Fluent UI）
 
 基于 [gocario/mh3u-se](https://github.com/gocario/mh3u-se) 移植并汉化的《怪物猎人3G HD / Monster Hunter 3 Ultimate》（3DS / Wii U）存档查看与编辑工具。
 
-本项目在保留原版存档读写逻辑与数据结构的基础上，完成了 **简体中文界面汉化**、**全量游戏数据汉化**（道具、武器、防具、护石、技能、装饰珠等），并修复了原版在中文环境与 Windows 下的若干兼容性问题，提供开箱即用的 Windows 64 位安装包与便携版。
+当前版本 **v1.4.0**：在保留原版存档读写逻辑与数据结构的基础上，完成了 **简体中文界面与全量数据汉化**、**Windows 11 原生设计规范（Fluent Design / WinUI 3）界面重构**、**Qt 6 兼容性修复**，并提供开箱即用的 **Windows x64 与 Windows ARM64** 安装包与便携版。
+
+## 开发者信息
+
+| 角色 | 开发者 | 仓库 / 链接 |
+| --- | --- | --- |
+| 原始开发者 / Original Author | **gocario** | [https://github.com/gocario/mh3u-se](https://github.com/gocario/mh3u-se) |
+| 简体中文汉化 / Windows 11 UI / Windows 适配与打包 | **Resher** | [https://gitea.resher.top/Resher/mh3u-se](https://gitea.resher.top/Resher/mh3u-se) |
+
+- 开源许可证：**GNU General Public License v3.0 or later (GPL-3.0-or-later)**，详见 [LICENSE](LICENSE) 与 [NOTICE](NOTICE)。
+- 完整作者信息见 [AUTHORS.md](AUTHORS.md)，版本变更记录见 [CHANGELOG.md](CHANGELOG.md)。
+- 程序内「关于」对话框与 Windows 可执行文件属性中同样包含上述开发者与版权信息。
 
 ## 功能特性
 
@@ -13,57 +24,77 @@
   - 防具（头、胸、臂、腰、腿）
   - 护石（护石类型、孔数、2 个技能及技能值、3 个装饰珠）
   - 通用装备原始字节编辑
-- **多语言支持**：内置 `简体中文`（默认）、`English`、`Français`，可在「选项」中切换数据语言
-- **中文汉化**：
-  - 全部界面按钮、标签、窗口标题、文件对话框与提示信息均已完成简体中文汉化
-  - `data/zh/` 包含 26 个数据文件（共 5242 行），严格保持与原版 `data/en/` 一致的行号与 ID 映射
-- **关键修复与增强**：
-  - 修复原版数据读取固定 32 字节缓冲区导致长名称/UTF-8 中文截断与越界问题
-  - 使用 `std::filesystem::u8path` 支持 Windows 中文路径读取与保存存档
-  - 自动定位程序所在目录的 `data/` 目录，双击启动无需手动设置工作目录
-  - 修复角色名 10 字节上限的 UTF-8 安全截断与空字符终止
-  - 修复防具/武器编辑器中「第 3 装饰珠」读取时误用第 1 装饰珠下拉框的 bug
-  - 修复 `MH3U_DS::deleteData()` 中 `_gsWeapons` 未释放与 `_hWeapons` 重复释放问题
-  - 存档读取增加文件大小校验（至少 0x8A00 = 35328 字节）与缓冲区清零，避免损坏或过短文件导致异常
-  - 使用 Qt 6 替换已移除的 `QSignalMapper`，支持现代 Qt6 工具链与静态链接 MinGW 运行时
+- **多语言数据支持**：内置 `简体中文`（默认）、`English`、`Français`，可在「选项」中切换数据语言
+- **Windows 11 原生界面**：
+  - NavigationView 风格侧边导航 + 概览仪表盘卡片布局
+  - 全部编辑对话框采用 Fluent ContentDialog 规范：卡片分组、圆角控件、主按钮强调色、统一间距与排版
+  - Segoe UI Variable / Microsoft YaHei UI 字体，Fluent 浅色 / 深色配色自动跟随 Windows 11 系统主题
+  - 原生 DWM 圆角窗口、沉浸式深色标题栏、标题栏 / 边框颜色与界面表面一致
+  - 道具 / 装备格子悬停显示名称提示；对话框支持「保存 / 取消」并在取消时回滚修改
 
-## Windows 使用说明
+## Windows 下载与安装
 
-### 安装版（推荐）
-运行 `MH3U-Save-Editor-zh-CN-Setup.exe`，按向导安装到 `Program Files\MH3U Save Editor`，自动创建桌面与开始菜单快捷方式（含卸载程序）。
+发布页提供以下文件（均为独立运行包，无需安装 Qt 或任何运行库）：
 
-### 便携版
-解压 `MH3U-Save-Editor-zh-CN-win64-portable.zip` 到任意目录，双击 `MH3U Save Editor GUI.exe` 即可运行，无需安装 Qt 或任何运行库。
+### x64（Intel / AMD 64 位）
 
-> 请保持 `platforms/`、`styles/`、`*.dll` 与 `data/` 目录与可执行文件在同一目录下。
+| 文件 | 说明 |
+| --- | --- |
+| `MH3U-Save-Editor-zh-CN-Setup.exe` | Windows 64 位中文安装包（NSIS，自动创建桌面 / 开始菜单快捷方式与卸载程序） |
+| `MH3U-Save-Editor-zh-CN-win64-portable.zip` | Windows 64 位绿色便携版 |
+
+### ARM64（Windows 11 on ARM，如高通骁龙 X 系列 / 苹果 Silicon 虚拟机）
+
+| 文件 | 说明 |
+| --- | --- |
+| `MH3U-Save-Editor-zh-CN-arm64-Setup.exe` | Windows ARM64 中文安装包（NSIS，独立安装目录与卸载项，可与 x64 版共存） |
+| `MH3U-Save-Editor-zh-CN-winarm64-portable.zip` | Windows ARM64 绿色便携版 |
+
+- 便携版解压到任意目录，双击 `MH3U Save Editor GUI.exe` 即可运行。
+- 安装版默认安装到 `Program Files\MH3U Save Editor`（ARM64 版为 `Program Files\MH3U Save Editor ARM64`）。
+- 请保持 `platforms/`、`styles/`、`*.dll` 与 `data/` 目录与可执行文件在同一目录下。
 
 ### 存档使用提示
+
 1. 启动后点击「读取存档」，选择 3DS / Wii U 存档中的 `user1`、`user2` 或 `user3` 文件（大小应为 35328 字节）。
-2. 读取成功后即可编辑角色信息、背包、物品箱与装备箱。
-3. 编辑完成后点击「保存存档」，建议先备份原始存档后再覆盖写入。
+2. 读取成功后可在左侧导航或概览页打开角色信息、背包、物品箱与装备箱。
+3. 修改完成后点击「保存存档」；建议先备份原始存档后再覆盖写入。
+
+### 命令行参数
+
+- `--version`：输出程序版本、原始开发者、本地化维护者与许可证信息
+- `--check`：自检中文数据文件加载（返回码 `0` 表示正常）
 
 ## 目录结构
 
 ```text
 app/
   MH3U Save Editor/            # 原版核心存档解析与数据读取（C++）
-  MH3U Save Editor GUI/        # Qt GUI 前端（已汉化）
+  MH3U Save Editor GUI/        # Qt 6 GUI 前端（简体中文 / Windows 11 Fluent UI）
+    version.hpp                # 应用版本、开发者与仓库信息
+    win11theme.hpp/.cpp        # Windows 11 Fluent 主题、控件样式与 DWM 原生窗口属性
+    aboutdialog.hpp/.cpp       # 关于与开发者信息对话框
 data/
   en/                          # 英文原始数据（26 个文件）
   fr/                          # 法文原始数据（26 个文件）
   zh/                          # 简体中文汉化数据（26 个文件，行号与 en 严格一致）
-scripts/
-  build-windows.sh             # macOS 交叉编译 Windows 64 位版本脚本
 packaging/
-  installer.nsi                # NSIS 简体中文安装包脚本
-CMakeLists.txt                 # 原生 Qt6 CMake 构建配置
+  app.qrc                      # 嵌入的应用图标与控件图标资源
+  windows.rc                   # Windows VERSIONINFO 与图标资源
+  installer.nsi                # NSIS 简体中文安装包脚本（支持 x64 / ARM64）
+  icons/                       # 应用 .ico 与界面箭头等图标资源
+scripts/
+  build-windows.sh             # macOS 交叉编译 Windows x64 / ARM64 版本脚本
+CMakeLists.txt                 # 原生 Qt 6 CMake 构建配置
 tests/
   test_core.cpp                # 核心数据读取与存档往返测试
+AUTHORS.md / NOTICE / CHANGELOG.md / LICENSE
 ```
 
 ## 构建方法
 
 ### 原生构建（Windows / macOS / Linux，Qt 6）
+
 安装 Qt 6（Core、Gui、Widgets）并使用 CMake：
 
 ```bash
@@ -71,17 +102,28 @@ cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build -j
 ```
 
-### 在 macOS 上交叉编译 Windows 64 位版本
-需要：
-- `x86_64-w64-mingw32-g++`（Homebrew `mingw-w64`）
-- Qt 6.9.3 MinGW x86_64 SDK（`qtbase` + 匹配的 MinGW 运行时 DLL）
-- 宿主机 `moc`（与目标 Qt 的 Q_MOC_OUTPUT_REVISION 一致）
-- `zip` 与 `makensis`（用于生成便携包与 NSIS 安装包）
+### 在 macOS 上交叉编译 Windows 版本
 
 ```bash
-QT_WIN_DIR=/path/to/6.9.3/mingw_64 ./scripts/build-windows.sh
+# 同时构建 x64 与 ARM64 便携版和安装包
+./scripts/build-windows.sh all
+
+# 仅构建指定架构
+./scripts/build-windows.sh x64
+./scripts/build-windows.sh arm64
 ```
 
+需要准备：
+
+- **x64**：`x86_64-w64-mingw32-g++`（Homebrew `mingw-w64`）与 Qt 6.9.3 MinGW x86_64 SDK（`qtbase` + 匹配的 MinGW 运行时 DLL）
+- **ARM64**：`llvm-mingw` 的 `aarch64-w64-mingw32-clang++` 与为 `aarch64-w64-mingw32` 构建的 Qt 6.9.3 qtbase（Core、Gui、Widgets）
+- **通用**：与目标 Qt 版本匹配的宿主机 `moc` / `rcc`（默认查找 `/tmp/qt693-mac/libexec/moc`，回退到 Homebrew Qt）、`zip` 与 `makensis`
+
+可用环境变量覆盖路径：`QT_WIN_DIR`、`CXX`、`WINDRES`、`MOC`、`RCC`、`LLVM_MINGW_ROOT`。
+
 ## 致谢与许可
-- 原项目：[gocario/mh3u-se](https://github.com/gocario/mh3u-se)（GPL / 详见 `LICENSE`）
-- 汉化与 Windows 打包：Resher 本地化整理
+
+- 原项目：[gocario/mh3u-se](https://github.com/gocario/mh3u-se)（原始开发者：**gocario**）
+- 简体中文汉化、Windows 11 UI 重构与 Windows 版本维护：**Resher**（[gitea.resher.top/Resher/mh3u-se](https://gitea.resher.top/Resher/mh3u-se)）
+- 本项目以 GPL-3.0-or-later 许可发布，详见 [LICENSE](LICENSE) 与 [NOTICE](NOTICE)
+- 本软件为第三方存档编辑工具，与 CAPCOM / Nintendo 无任何关联
