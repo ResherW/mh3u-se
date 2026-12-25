@@ -14,7 +14,7 @@ enum AppInfo {
     static let originalAuthor = "gocario"
     static let upstreamURL = URL(string: "https://github.com/gocario/mh3u-se")!
     static let giteaRepoURL = URL(string: "https://gitea.resher.top/Resher/mh3u-se")!
-    static let githubRepoURL = URL(string: "https://github.com/Resher/mh3u-se")!
+    static let githubRepoURL = URL(string: "https://github.com/ResherW/mh3u-se")!
 
     static let maintainer = "Resher"
     static let license = "GPL-3.0-or-later"

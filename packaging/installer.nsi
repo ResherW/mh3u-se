@@ -44,7 +44,7 @@ VIAddVersionKey "FileDescription" "MH3U 存档编辑器安装程序 (${ARCH_LABE
 VIAddVersionKey "FileVersion" "${VERSION}.0"
 VIAddVersionKey "ProductVersion" "${VERSION}"
 VIAddVersionKey "LegalCopyright" "Original: gocario (GPL-3.0-or-later); Simplified Chinese localization & macOS/Windows builds: Resher (2026)"
-VIAddVersionKey "Comments" "Original project: https://github.com/gocario/mh3u-se | Localized repositories: https://gitea.resher.top/Resher/mh3u-se | https://github.com/Resher/mh3u-se"
+VIAddVersionKey "Comments" "Original project: https://github.com/gocario/mh3u-se | Localized repositories: https://gitea.resher.top/Resher/mh3u-se | https://github.com/ResherW/mh3u-se"
 
 !define MUI_ICON "icons/app.ico"
 !define MUI_UNICON "icons/app.ico"

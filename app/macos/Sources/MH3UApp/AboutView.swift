@@ -35,7 +35,7 @@ struct AboutView: View {
                         name: AppInfo.maintainer,
                         links: [
                             LinkItem(title: "gitea.resher.top/Resher/mh3u-se", url: AppInfo.giteaRepoURL),
-                            LinkItem(title: "github.com/Resher/mh3u-se", url: AppInfo.githubRepoURL),
+                            LinkItem(title: "github.com/ResherW/mh3u-se", url: AppInfo.githubRepoURL),
                         ]
                     )
 

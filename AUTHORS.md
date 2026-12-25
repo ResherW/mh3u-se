@@ -10,7 +10,7 @@
 
 - **Resher** — Simplified Chinese localization (26 game data tables and complete GUI), Qt 6 compatibility fixes, Windows 11 Fluent Design (WinUI 3) UI, macOS 27 native SwiftUI (Liquid Glass) UI, storage/save robustness fixes, Windows x64 / ARM64 and macOS Universal (Intel + Apple Silicon) builds and packaging.
   - Gitea: <https://gitea.resher.top/Resher/mh3u-se>
-  - GitHub: <https://github.com/Resher/mh3u-se>
+  - GitHub: <https://github.com/ResherW/mh3u-se>
 
 ## License / 许可
 

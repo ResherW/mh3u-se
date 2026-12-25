@@ -1,6 +1,6 @@
 # MH3U Save Editor（简体中文汉化版）
 
-[![CI](https://github.com/Resher/mh3u-se/actions/workflows/ci.yml/badge.svg)](https://github.com/Resher/mh3u-se/actions/workflows/ci.yml)
+[![CI](https://github.com/ResherW/mh3u-se/actions/workflows/ci.yml/badge.svg)](https://github.com/ResherW/mh3u-se/actions/workflows/ci.yml)
 [![License: GPL-3.0-or-later](https://img.shields.io/badge/License-GPL--3.0--or--later-blue.svg)](LICENSE)
 [![Version](https://img.shields.io/badge/version-1.5.0-blue.svg)](CHANGELOG.md)
 
@@ -16,7 +16,7 @@
 | 角色 | 开发者 | 仓库 / 链接 |
 | --- | --- | --- |
 | 原始开发者 / Original Author | **gocario** | [https://github.com/gocario/mh3u-se](https://github.com/gocario/mh3u-se) |
-| 简体中文汉化 / macOS SwiftUI 与 Windows 11 UI / 跨平台打包维护 | **Resher** | [Gitea](https://gitea.resher.top/Resher/mh3u-se) · [GitHub](https://github.com/Resher/mh3u-se) |
+| 简体中文汉化 / macOS SwiftUI 与 Windows 11 UI / 跨平台打包维护 | **Resher** | [Gitea](https://gitea.resher.top/Resher/mh3u-se) · [GitHub](https://github.com/ResherW/mh3u-se) |
 
 - 开源许可证：**GNU General Public License v3.0 or later (GPL-3.0-or-later)**，详见 [LICENSE](LICENSE) 与 [NOTICE](NOTICE)。
 - 完整作者信息见 [AUTHORS.md](AUTHORS.md)，版本变更记录见 [CHANGELOG.md](CHANGELOG.md)，参与贡献见 [CONTRIBUTING.md](CONTRIBUTING.md)。
@@ -29,7 +29,7 @@
 | 版本 | 仓库 | 发行包命名 |
 | --- | --- | --- |
 | Gitea 版 | [gitea.resher.top/Resher/mh3u-se](https://gitea.resher.top/Resher/mh3u-se) | `...-macOS-universal-Gitea.dmg` / `.zip` |
-| GitHub 版 | [github.com/Resher/mh3u-se](https://github.com/Resher/mh3u-se) | `...-macOS-universal-GitHub.dmg` / `.zip` |
+| GitHub 版 | [github.com/ResherW/mh3u-se](https://github.com/ResherW/mh3u-se) | `...-macOS-universal-GitHub.dmg` / `.zip` |
 
 ## 功能特性
 
@@ -184,6 +184,6 @@ cmake --build build -j
 ## 致谢与许可
 
 - 原项目：[gocario/mh3u-se](https://github.com/gocario/mh3u-se)（原始开发者：**gocario**）
-- 简体中文汉化、macOS 27 SwiftUI 界面、Windows 11 Fluent UI 与跨平台打包维护：**Resher**（[Gitea](https://gitea.resher.top/Resher/mh3u-se) · [GitHub](https://github.com/Resher/mh3u-se)）
+- 简体中文汉化、macOS 27 SwiftUI 界面、Windows 11 Fluent UI 与跨平台打包维护：**Resher**（[Gitea](https://gitea.resher.top/Resher/mh3u-se) · [GitHub](https://github.com/ResherW/mh3u-se)）
 - 本项目以 GPL-3.0-or-later 许可发布，详见 [LICENSE](LICENSE) 与 [NOTICE](NOTICE)
 - 本软件为第三方存档编辑工具，与 CAPCOM / Nintendo 无任何关联；《怪物猎人》相关商标与版权归其各自权利人所有

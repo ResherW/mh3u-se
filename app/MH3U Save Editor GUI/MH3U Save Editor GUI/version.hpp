@@ -15,7 +15,7 @@
 // Simplified Chinese localization, macOS SwiftUI / Windows 11 UI and packaging maintainer.
 #define MH3U_APP_MAINTAINER "Resher"
 #define MH3U_APP_REPO_URL "https://gitea.resher.top/Resher/mh3u-se"
-#define MH3U_APP_GITHUB_URL "https://github.com/Resher/mh3u-se"
+#define MH3U_APP_GITHUB_URL "https://github.com/ResherW/mh3u-se"
 
 #define MH3U_APP_LICENSE "GPL-3.0-or-later"
 

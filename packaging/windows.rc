@@ -24,7 +24,7 @@ BEGIN
             VALUE "OriginalFilename", "MH3U Save Editor GUI.exe"
             VALUE "ProductName", "MH3U Save Editor"
             VALUE "ProductVersion", "1.5.0"
-            VALUE "Comments", "Original project: https://github.com/gocario/mh3u-se | Simplified Chinese localization & cross-platform maintenance: Resher (https://gitea.resher.top/Resher/mh3u-se | https://github.com/Resher/mh3u-se)"
+            VALUE "Comments", "Original project: https://github.com/gocario/mh3u-se | Simplified Chinese localization & cross-platform maintenance: Resher (https://gitea.resher.top/Resher/mh3u-se | https://github.com/ResherW/mh3u-se)"
         END
     END
     BLOCK "VarFileInfo"

@@ -15,7 +15,7 @@ BUNDLE_NAME="$APP_NAME.app"
 EXECUTABLE_NAME="MH3USaveEditor"
 MIN_MACOS="15.0"
 GITEA_URL="https://gitea.resher.top/Resher/mh3u-se"
-GITHUB_URL="https://github.com/Resher/mh3u-se"
+GITHUB_URL="https://github.com/ResherW/mh3u-se"
 
 TARGET="${1:-all}"
 case "$TARGET" in

@@ -9,7 +9,7 @@ body:
       value: |
         感谢反馈！提交前请先搜索已有 Issue，并确认使用的是最新版本（v1.5.0 或更新）。
         请**不要**直接上传包含个人进度的原始存档；如必须提供，请先备份并脱敏/构造最小复现存档。
-        安全问题请按 [SECURITY.md](https://github.com/Resher/mh3u-se/blob/main/SECURITY.md) 私密报告，不要公开发布。
+        安全问题请按 [SECURITY.md](https://github.com/ResherW/mh3u-se/blob/main/SECURITY.md) 私密报告，不要公开发布。
 
   - type: checkboxes
     id: preflight

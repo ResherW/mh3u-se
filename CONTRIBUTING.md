@@ -1,7 +1,7 @@
 # Contributing / 参与贡献
 
 感谢你关注 **MH3U Save Editor（简体中文汉化版）**！
-本仓库基于 [gocario/mh3u-se](https://github.com/gocario/mh3u-se) 维护，同时托管在 [Gitea](https://gitea.resher.top/Resher/mh3u-se) 与 [GitHub](https://github.com/Resher/mh3u-se)。
+本仓库基于 [gocario/mh3u-se](https://github.com/gocario/mh3u-se) 维护，同时托管在 [Gitea](https://gitea.resher.top/Resher/mh3u-se) 与 [GitHub](https://github.com/ResherW/mh3u-se)。
 在提出问题或提交代码前，请先阅读本指南与 [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)。
 
 ## 行为准则

@@ -14,7 +14,7 @@
 
 请通过以下任一私密渠道报告：
 
-1. **GitHub Security Advisory**：在 [Resher/mh3u-se](https://github.com/Resher/mh3u-se) 仓库页面选择 **Security → Report a vulnerability**（私密漏洞报告）。
+1. **GitHub Security Advisory**：在 [ResherW/mh3u-se](https://github.com/ResherW/mh3u-se) 仓库页面选择 **Security → Report a vulnerability**（私密漏洞报告）。
 2. **维护者邮箱**：`resher@resher.top`（邮件主题请注明 `[mh3u-se Security]`）。
 
 报告内容建议包含：
