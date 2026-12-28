@@ -31,7 +31,7 @@ if [[ "$ARCH" == "all" ]]; then
     exit 0
 fi
 
-VERSION="1.5.1"
+VERSION="1.5.2"
 
 MOC="${MOC:-/tmp/qt693-mac/libexec/moc}"
 if [[ ! -x "$MOC" ]]; then

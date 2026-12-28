@@ -5,6 +5,16 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.5.2] - 2026-12-28
+
+### Changed / 变更
+- **以 `chinese-3g` 汉化补丁为基准全面优化统一简体中文译名**（22 份数据表，共更新 3,985 处词条，零增删行，严格与 `data/en` 一一对齐）
+  - 从 `ID_arena_eng.arc` 提取并还原 3DS 自定义字体映射（1,374 个唯一汉字经 Apple Vision 词组识别多数投票 + 34 个分歧/漏检字逐字目视核验）
+  - 统一武器/防具类型术语（`大锤`→`重锤`、`斩击斧`→`斩斧`、`双刀`→`双剑`、`头甲`→`头盔`、`臂甲`→`腕甲`）及护石、技能、道具与装备名
+  - 统一繁体/日文异体字为简体中文，全角 ASCII 数字/字母统一为半角，间隔号统一为 `·`，并清理残留 `ダミー` 占位符
+  - `jewels.txt` 同步自更新后的 `items.txt`（兼容 `en` 拼写笔误别名）
+- 版本号升级至 `1.5.2`（Windows x64 / ARM64 与 macOS Universal 同步重新构建）
+
 ## [1.5.1] - 2026-12-25
 
 ### Fixed / 修复

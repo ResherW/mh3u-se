@@ -2,11 +2,11 @@
 
 [![CI](https://github.com/ResherW/mh3u-se/actions/workflows/ci.yml/badge.svg)](https://github.com/ResherW/mh3u-se/actions/workflows/ci.yml)
 [![License: GPL-3.0-or-later](https://img.shields.io/badge/License-GPL--3.0--or--later-blue.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-1.5.1-blue.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-1.5.2-blue.svg)](CHANGELOG.md)
 
 基于 [gocario/mh3u-se](https://github.com/gocario/mh3u-se) 移植并汉化的《怪物猎人3G HD / Monster Hunter 3 Ultimate》（3DS / Wii U）存档查看与编辑工具。
 
-当前版本 **v1.5.1**：在保留原版 C++ 存档读写逻辑与数据结构的基础上，完成 **简体中文界面与全量数据汉化**，同时提供两套原生界面：
+当前版本 **v1.5.2**：在保留原版 C++ 存档读写逻辑与数据结构的基础上，完成 **简体中文界面与全量数据汉化**，同时提供两套原生界面：
 
 - **macOS 版**：SwiftUI 原生开发，适配 **Intel（x86_64）与 Apple Silicon（arm64）Universal**，采用 **macOS 27 原生样式（Liquid Glass）**，旧版 macOS 自动回退为系统材质。
 - **Windows 版**：Qt 6 + **Windows 11 Fluent Design（WinUI 3）**，提供 **x64 与 ARM64** 安装包与便携版。

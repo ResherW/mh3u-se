@@ -18,12 +18,12 @@ BEGIN
         BEGIN
             VALUE "CompanyName", "Resher"
             VALUE "FileDescription", "MH3U Save Editor (简体中文版)"
-            VALUE "FileVersion", "1.5.1.0"
+            VALUE "FileVersion", "1.5.2.0"
             VALUE "InternalName", "MH3U Save Editor GUI"
             VALUE "LegalCopyright", "Original work Copyright (C) gocario. Simplified Chinese localization, Windows 11 Fluent UI, macOS SwiftUI and cross-platform builds Copyright (C) 2026 Resher. Licensed under GPL-3.0-or-later."
             VALUE "OriginalFilename", "MH3U Save Editor GUI.exe"
             VALUE "ProductName", "MH3U Save Editor"
-            VALUE "ProductVersion", "1.5.1"
+            VALUE "ProductVersion", "1.5.2"
             VALUE "Comments", "Original project: https://github.com/gocario/mh3u-se | Simplified Chinese localization & cross-platform maintenance: Resher (https://gitea.resher.top/Resher/mh3u-se | https://github.com/ResherW/mh3u-se)"
         END
     END
